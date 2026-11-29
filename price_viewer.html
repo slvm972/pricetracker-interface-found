@@ -16,7 +16,7 @@
 <meta name="description" content="Compare supermarket prices in Israel by barcode · Сравнение цен в супермаркетах Израиля · השוואת מחירים בסופרמרקטים">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Price Tracker">
-<meta property="og:title" content="Price Tracker · השוואת מחירים · Сравнение цен">
+<meta property="og:title" content="Price Tracker">
 <meta property="og:description" content="Compare supermarket prices in Israel by barcode · Сравнение цен в супермаркетах Израиля · השוואת מחירים בסופרמרקטים">
 <meta property="og:url" content="https://pricetracker-1w8.pages.dev/">
 <meta property="og:image" content="https://pricetracker-1w8.pages.dev/og-image.png">
@@ -355,7 +355,6 @@ h2 small{font-weight:400;color:var(--dim);font-size:.78rem;margin-inline-start:6
         <li data-t="helpBest1"></li>
         <li data-t="helpBest2"></li>
         <li data-t="helpBest3"></li>
-        <li data-t="helpBest4"></li>
       </ul>
     </div>
     <div class="help-sec">
@@ -364,7 +363,6 @@ h2 small{font-weight:400;color:var(--dim);font-size:.78rem;margin-inline-start:6
         <li data-t="helpWeak1"></li>
         <li data-t="helpWeak2"></li>
         <li data-t="helpWeak3"></li>
-        <li data-t="helpWeak4"></li>
       </ul>
     </div>
     <div class="help-sec">
@@ -372,8 +370,13 @@ h2 small{font-weight:400;color:var(--dim);font-size:.78rem;margin-inline-start:6
       <p data-t="helpChainsBody"></p>
     </div>
     <div class="help-sec">
-      <h4 data-t="helpModesTitle">Каталог и корзина</h4>
-      <p data-t="helpModesBody"></p>
+      <h4 data-t="helpModesTitle">Как читать результат</h4>
+      <ul>
+        <li data-t="helpRead1"></li>
+        <li data-t="helpRead2"></li>
+        <li data-t="helpRead3"></li>
+        <li data-t="helpRead4"></li>
+      </ul>
     </div>
     <div class="help-sec">
       <h4 data-t="helpLimitsTitle">Ограничения</h4>
@@ -451,7 +454,8 @@ const LANG = {
     medianHead: "📊 מחירי ייחוס (חציון)",
     medianSub: "השוואה לחציון. אדום = יקר ב־>20%",
     rankHead: "דירוג רשתות",
-    coverageFull: "כיסוי מלא", coveragePartial: "חלקי",
+    coverageFull: "יש את כל המוצרים", coveragePartial: "חסרים מוצרים",
+    partialNote: "ברשתות שחסרים בהן מוצרים הסכום מחושב רק לפי המוצרים שיש בהן, ולכן אי אפשר להשוות אותו לסכום של רשת שיש בה את כולם.",
     noItems: "אין מוצרים",
     totalBasket: "סיכום סל",
     product: "מוצר", priceInChain: "מחיר ברשת", median: "חציון", overpay: "עודף",
@@ -475,33 +479,36 @@ const LANG = {
     helpFlow3: "③ סל",
     helpFlow4: "④ השוואה",
     helpFlow5: "⑤ חיסכון",
-    helpWhatTitle: "מה זה השירות",
-    helpWhatBody: "השוואת מחירי מוצרים ברשתות שיווק בישראל לפי ברקוד, לפי מחירונים רשמיים. בלי פרסומות «אצלנו יותר זול». המספרים מתעדכנים לפי איסוף הנתונים — שימו לב לתאריך ליד כל רשת ולשורה «הנתונים עודכנו».",
-    helpStepsTitle: "איך משתמשים",
-    helpStep1: "סמנו רשתות שזמינות לכם באזור ולחצו «שמור רשתות».",
-    helpStep2: "בקטלוג חפשו מוצרים, השוו מחירים בין רשתות והוסיפו לסל.",
-    helpStep3: "פתחו את הסל — הפריטים והכמויות נשמרים במכשיר זה.",
-    helpStep4: "בסל תראו איפה כל הקנייה זולה יותר, ומה הכיסוי (כמה מוצרים בכל רשת).",
-    helpStep5: "בחרו רשת עם מחיר טוב וכיסוי גבוה — לא רק את המחיר הנמוך ביותר על פריט בודד.",
-    helpBestTitle: "מתי השירות הכי מועיל",
-    helpBest1: "מתכננים קנייה לשבוע או מוכנים לפצל בין כמה חנויות.",
-    helpBest2: "בוחרים רשת לפי סל שלם, לא «תמיד אותו סופר».",
-    helpBest3: "משווים אותו מוצר (אותו ברקוד), לא «חלב דומה».",
+    helpWhatTitle: "מה השירות עושה",
+    helpWhatBody: "עוזר להבין באיזו רשת כדאי לקנות את כל רשימת הקניות שלכם. בונים סל, והשירות מראה כמה הוא עולה בכל רשת וכמה מהמוצרים שלכם קיימים בה. המחירים נלקחים מקובצי המחירים הרשמיים שהרשתות מפרסמות בעצמן, ולא מפרסומות. משווים מוצרים זהים (לפי ברקוד): אותו חלב מול אותו חלב.",
+    helpStepsTitle: "איך משתמשים (צעד אחר צעד)",
+    helpStep1: "בחרו חנויות. בראש העמוד יש כפתורים עם שמות הרשתות. הרשתות שבחרתם הופכות לכחולות. לחצו «שמור רשתות», והבחירה תישמר בדפדפן זה.",
+    helpStep2: "חפשו מוצר. בקטלוג הקלידו שם בשורת החיפוש או לחצו על קטגוריה. שמות המוצרים במאגר הם בעברית, כמו על האריזה. לא מצאתם? כתבו לנו איזו מילה חסרה (כפתור «משוב»).",
+    helpStep3: "הוסיפו לסל. מתחת לכל מוצר שאתם צריכים לחצו «לסל +».",
+    helpStep4: "פתחו את הסל (הכפתור בראש העמוד). המוצרים והכמויות נשמרים בדפדפן זה.",
+    helpStep5: "בחרו איפה לקנות. לכל רשת מוצגים סכום הסל והכיסוי: כמה מוצרים מהסל שלכם קיימים בה. הרשת המומלצת היא זו שיש בה הכי הרבה מהמוצרים שלכם, ומביניהן הזולה ביותר.",
+    helpBestTitle: "מתי השירות מועיל במיוחד",
+    helpBest1: "קונים לשבוע שלם או מוכנים לעבור בשתיים־שלוש חנויות.",
+    helpBest2: "בוחרים חנות לכל הסל, ולא «תמיד אותו סופרמרקט».",
+    helpBest3: "באזור שלכם יש לפחות שתי רשתות עם נתונים עדכניים.",
     helpBest4: "באזור שלכם יש לפחות שתי רשתות עם נתונים עדכניים בקטלוג.",
     helpWeakTitle: "מתי התועלת קטנה יותר",
-    helpWeak1: "צריך מוצר אחד «עכשיו» — לפעמים מספיק חנות אחת.",
-    helpWeak2: "רשת עם מסגרת צהובה / תאריך ישן — המחיר עלול להיות לא מעודכן.",
-    helpWeak3: "מעט רשתות באזור או מעט מוצרים של הרשת בקטלוג.",
+    helpWeak1: "צריך מוצר אחד עכשיו: מספיק לבדוק בחנות הקרובה.",
+    helpWeak2: "יש מעט רשתות בסביבה, או שלרשת יש מעט מוצרים בקטלוג.",
+    helpWeak3: "מוצרים הנמכרים לפי משקל ומוצרים ארוזים לא תמיד אפשר להשוות ישירות.",
     helpWeak4: "מוצרים לפי משקל (ק״ג) מול אריזה — ההשוואה פחות חד-משמעית.",
     helpChainsTitle: "רשתות ותאריכים",
-    helpChainsBody: "הסימונים קובעים אילו רשתות משתתפות בהשוואה. «שמור» / «איפוס» נשמרים בדפדפן זה. התאריך מתחת לשם — מתי לאחרונה הופיעו נתונים לרשת. צהוב = הנתונים מתקרבים לסף של כ־3 ימים.",
-    helpModesTitle: "קטלוג וסל",
-    helpModesBody: "קטלוג — חיפוש והשוואת מוצר בודד. סל — השוואת כל הקנייה יחד (סכום, כיסוי, המלצה). הכי חזק: סל אמיתי של 10–30 מוצרים, לא פריט אחד.",
+    helpChainsBody: "מתחת לשם הרשת מופיע התאריך שבו קיבלנו לאחרונה את המחירים שלה. מסגרת צהובה אומרת שהנתונים בני 3 ימים או יותר, ולכן המחיר בחנות עשוי להיות שונה.",
+    helpModesTitle: "איך קוראים את התוצאה",
+    helpRead1: "«N מתוך M מוצרים» (כיסוי) מראה כמה מוצרים מהסל שלכם זמינים ברשת. «יש את כל המוצרים» אומר M מתוך M.",
+    helpRead2: "אם ברשת חסרים מוצרים, הסכום מחושב רק לפי המוצרים שיש בה, ולכן אי אפשר להשוות אותו לסכום של רשת שיש בה את כולם. המוצרים החסרים מופיעים ברשימה.",
+    helpRead3: "מתחת להמלצה מוצג כמה היא זולה יותר מהרשת הבאה. בטבלת «מחירי ייחוס (חציון)» אפשר לראות איך מחיר כל מוצר ברשת המומלצת מתייחס לחציון בכל הרשתות (באדום: יקר ביותר מ־20%).",
+    helpRead4: "מעל התוצאות יש שני מתגים: «הצג רק רשתות עם כיסוי מלא של הסל» ו«השווה רק מוצרים שקיימים בכל הרשתות שנבחרו».",
     helpLimitsTitle: "מגבלות",
-    helpLim1: "זה לא אתר החנות: אין מלאי «ברגע זה» ואין משלוח.",
-    helpLim2: "מבצעים, מועדון והנחות אישיות עלולים לא להופיע בקובץ המחירים.",
-    helpLim3: "רשתות קטנות או מקומיות עלולות להיות חלקיות בקטלוג.",
-    helpTip: "💡 טיפ: שמרו רשתות מהאזור, מלאו סל אמיתי, והעדיפו רשת עם כיסוי מלא ומחיר טוב — לא רק מחיר בודד נמוך.",
+    helpLim1: "זה לא אתר החנות: אין מידע על מלאי «ברגע זה» ואין משלוח.",
+    helpLim2: "מבצעים, הנחות מועדון והנחות אישיות עלולים לא להופיע בקובץ המחירים.",
+    helpLim3: "המידע על רשתות קטנות או מקומיות בקטלוג עשוי להיות חלקי.",
+    helpTip: "💡 טיפ: שמרו את הרשתות שבאזור שלכם, מלאו סל קניות אמיתי (10 מוצרים לפחות), והסתכלו גם על הסכום וגם על כמה מהמוצרים שלכם קיימים בכל רשת.",
     helpClose: "סגור",
   },
   ru: {
@@ -540,7 +547,8 @@ const LANG = {
     medianHead: "📊 Эталонные цены (Медиана по всем сетям)",
     medianSub: "Сравнение цены в выбранной сети с медианой. Красный = переплата >20%",
     rankHead: "Рейтинг сетей",
-    coverageFull: "Полное покрытие", coveragePartial: "Частичное",
+    coverageFull: "Есть все товары", coveragePartial: "Есть не все",
+    partialNote: "Для сетей, где есть не все товары, сумма посчитана только по тем товарам, которые там есть. Её нельзя сравнивать с суммой сети, где есть все.",
     noItems: "нет товаров",
     totalBasket: "Сводный итог корзины",
     product: "Товар", priceInChain: "Цена в сети", median: "Медиана", overpay: "Переплата",
@@ -565,32 +573,35 @@ const LANG = {
     helpFlow4: "④ Сравнить",
     helpFlow5: "⑤ Сэкономить",
     helpWhatTitle: "Что это за сервис",
-    helpWhatBody: "Сравнение цен на товары в израильских сетях по штрихкоду — по официальным прайсам магазинов, без рекламы «у нас дешевле». Цифры обновляются по мере сбора данных: смотрите дату у каждой сети и строку «Данные обновлены».",
-    helpStepsTitle: "Как пользоваться",
-    helpStep1: "Отметьте сети, которые вам доступны в районе, и нажмите «Сохранить сети».",
-    helpStep2: "В «Каталоге» найдите товары, сравните цены по сетям и добавьте нужное в корзину.",
-    helpStep3: "Откройте «Корзину» — товары и количества сохраняются в этом браузере.",
-    helpStep4: "В корзине видно, где вся покупка дешевле и насколько сеть покрывает ваш список.",
-    helpStep5: "Выбирайте сеть с хорошей ценой и высоким покрытием — не только самый дешёвый один товар.",
-    helpBestTitle: "Когда сервис наиболее полезен",
-    helpBest1: "Планируете закупку на неделю или готовы зайти в 2–3 магазина.",
-    helpBest2: "Выбираете сеть под всю корзину, а не «всегда один и тот же супер».",
-    helpBest3: "Сравниваете один и тот же товар (один штрихкод), а не «похожее молоко».",
+    helpWhatBody: "Помогает понять, в каком магазине выгоднее купить весь ваш список продуктов. Вы собираете корзину, а сервис показывает, сколько она стоит в каждой сети и сколько ваших товаров там есть. Цены берутся из официальных файлов цен, которые торговые сети публикуют сами, без рекламы. Сравниваются одинаковые товары (по штрихкоду): именно это молоко с этим же молоком.",
+    helpStepsTitle: "Как пользоваться (по шагам)",
+    helpStep1: "Выберите магазины. Вверху страницы кнопки с названиями сетей. Нажмите на те, куда вам удобно ходить: они станут синими. Затем нажмите «Сохранить сети», и выбор запомнится в этом браузере.",
+    helpStep2: "Найдите товар. В «Каталоге» введите название в строку поиска, например «молоко», «яйца» или «зубная паста», или нажмите кнопку категории. Поиск понимает самые частые русские слова. Сами названия товаров в базе на иврите, как на упаковке. Если слово не нашлось, попробуйте другое, выберите категорию или впишите название на иврите. Не хватает слова? Напишите нам (кнопка «Обратная связь»).",
+    helpStep3: "Положите в корзину. Под нужным товаром нажмите «В корзину +». Так сделайте для каждого товара.",
+    helpStep4: "Откройте «Корзину» (кнопка вверху справа). Товары и количества сохраняются в этом браузере.",
+    helpStep5: "Выберите, где покупать. Для каждой сети показаны сумма корзины и «N из M товаров»: сколько товаров из вашей корзины есть в этой сети. Рекомендуется сеть, где есть больше всего ваших товаров, а среди таких самая дешёвая.",
+    helpBestTitle: "Когда сервис полезнее всего",
+    helpBest1: "Вы покупаете сразу на неделю или готовы зайти в два-три магазина.",
+    helpBest2: "Вы выбираете магазин под всю покупку, а не «всегда один и тот же супермаркет».",
+    helpBest3: "В вашем районе есть хотя бы две сети со свежими данными.",
     helpBest4: "В вашем районе в списке есть хотя бы две сети со свежими данными.",
-    helpWeakTitle: "Когда эффект слабее",
-    helpWeak1: "Нужен один товар «прямо сейчас» — иногда проще один магазин рядом.",
-    helpWeak2: "Сеть с жёлтой рамкой / старой датой — цена могла устареть.",
-    helpWeak3: "Мало сетей в районе или у сети мало позиций в каталоге.",
+    helpWeakTitle: "Когда пользы меньше",
+    helpWeak1: "Нужен один товар прямо сейчас: достаточно проверить ближайший магазин.",
+    helpWeak2: "Рядом мало сетей или у сети мало товаров в каталоге.",
+    helpWeak3: "Весовые товары и товары в упаковке не всегда можно сравнивать напрямую.",
     helpWeak4: "Вес (кг) против фасовки — сравнивать «в лоб» менее надёжно.",
     helpChainsTitle: "Сети и даты",
-    helpChainsBody: "Галочки задают, какие сети участвуют в сравнении. «Сохранить» / «Сбросить» помнятся в этом браузере. Дата под названием — когда в данных последний раз была эта сеть. Жёлтый цвет — данные около порога в ~3 дня.",
-    helpModesTitle: "Каталог и корзина",
-    helpModesBody: "Каталог — поиск и сравнение одного товара. Корзина — сравнение всей покупки (сумма, покрытие, рекомендация). Сильнее всего работает на реальной корзине из 10–30 позиций, а не на одном йогурте.",
+    helpChainsBody: "Под названием сети стоит дата: когда мы в последний раз получили её цены. Жёлтая рамка значит, что данным три дня и больше: цена в магазине могла измениться.",
+    helpModesTitle: "Как читать результат",
+    helpRead1: "«N из M товаров» (покрытие) показывает, сколько товаров из вашей корзины есть в этой сети. «Есть все товары» значит M из M.",
+    helpRead2: "Если в сети есть не все товары, её сумма посчитана только по тем, что есть, поэтому её нельзя сравнивать с суммой сети, где есть все. Недостающие товары перечислены.",
+    helpRead3: "Под рекомендацией показано, на сколько она дешевле следующей сети. Таблица «Эталонные цены» сравнивает цену каждого товара в рекомендованной сети с медианой по всем сетям (красным помечена переплата больше 20%).",
+    helpRead4: "Над результатами две галочки: «Только сети с полным покрытием корзины» и «Сравнить только товары, которые есть у всех выбранных сетей».",
     helpLimitsTitle: "Ограничения",
-    helpLim1: "Это не сайт магазина: нет наличия «на полке в эту минуту» и доставки.",
-    helpLim2: "Акции, клубные и персональные скидки могут не совпадать с файлом цен.",
-    helpLim3: "Мелкие и локальные сети в каталоге могут быть неполными.",
-    helpTip: "💡 Совет: сохраните сети своего района, наберите реальную корзину и смотрите покрытие + сумму — не только одну низкую цену.",
+    helpLim1: "Это не интернет-магазин: нет доставки, и сервис не знает, есть ли товар на полке сейчас.",
+    helpLim2: "Акции и скидки по клубным картам и персональные скидки могут не попадать в файлы цен.",
+    helpLim3: "Сведения о небольших и местных сетях в каталоге могут быть неполными.",
+    helpTip: "💡 Совет: сохраните сети своего района, соберите настоящий список покупок (хотя бы 10 товаров) и смотрите и на сумму, и на то, сколько ваших товаров есть в сети.",
     helpClose: "Закрыть",
   },
   en: {
@@ -629,7 +640,8 @@ const LANG = {
     medianHead: "📊 Reference prices (median across chains)",
     medianSub: "Compare chain price to median. Red = overpay >20%",
     rankHead: "Chain ranking",
-    coverageFull: "Full coverage", coveragePartial: "Partial",
+    coverageFull: "Has all items", coveragePartial: "Missing some",
+    partialNote: "For chains that are missing some items, the total covers only the items they have, so it cannot be compared with a chain that has them all.",
     noItems: "no products",
     totalBasket: "Basket summary",
     product: "Product", priceInChain: "Price in chain", median: "Median", overpay: "Overpay",
@@ -653,33 +665,36 @@ const LANG = {
     helpFlow3: "③ Basket",
     helpFlow4: "④ Compare",
     helpFlow5: "⑤ Save money",
-    helpWhatTitle: "What this service is",
-    helpWhatBody: "Compare product prices across Israeli supermarket chains by barcode, using official chain price files — not ads saying «we are cheaper». Figures update when data is collected; check the date under each chain and the «Data updated» line.",
-    helpStepsTitle: "How to use",
-    helpStep1: "Select chains available in your area and tap «Save chains».",
-    helpStep2: "In Catalog, search items, compare prices across chains, and add what you need to the basket.",
-    helpStep3: "Open Basket — items and quantities stay in this browser.",
-    helpStep4: "In Basket you see where the whole purchase is cheaper and how much of your list each chain covers.",
-    helpStep5: "Prefer a chain with a good total and high coverage — not only the lowest price on a single item.",
-    helpBestTitle: "When it helps most",
-    helpBest1: "You plan a weekly shop or can visit more than one store.",
-    helpBest2: "You pick a chain for the full basket, not «always the same supermarket».",
-    helpBest3: "You compare the same product (same barcode), not «similar milk».",
+    helpWhatTitle: "What this service does",
+    helpWhatBody: "Helps you see which supermarket is cheapest for your whole shopping list. You build a basket, and the service shows what it costs in each chain and how many of your items that chain carries. Prices come from the official price files that the chains publish themselves, not from advertising. We compare identical products (by barcode): this exact milk against the same milk.",
+    helpStepsTitle: "How to use it (step by step)",
+    helpStep1: "Pick your stores. The chain buttons at the top turn blue when selected. Click \"Save chains\" and your choice is remembered in this browser.",
+    helpStep2: "Find a product. In the Catalog, type a name in the search box or tap a category. Product names are stored in Hebrew, as on the packaging, so type the Hebrew name or use the categories. Not found? Tell us which word is missing (Feedback button).",
+    helpStep3: "Add it to the basket. Click \"Add to basket +\" under each product you need.",
+    helpStep4: "Open the Basket (top right). Items and quantities are saved in this browser.",
+    helpStep5: "Choose where to buy. Each chain shows the basket total and \"N of M products\": how many of your items that chain carries. The recommended chain is the one that carries the most of your items and, among those, is the cheapest.",
+    helpBestTitle: "When the service helps most",
+    helpBest1: "You shop for a whole week or are willing to visit two or three stores.",
+    helpBest2: "You choose one store for the whole basket, not \"always the same supermarket\".",
+    helpBest3: "At least two chains with fresh data are available in your area.",
     helpBest4: "Your area has at least two chains with fresh data in the catalog.",
     helpWeakTitle: "When it helps less",
-    helpWeak1: "You need one item right now — a nearby store may be enough.",
-    helpWeak2: "A chain with a yellow frame / old date — the price may be outdated.",
-    helpWeak3: "Few chains nearby, or a chain has few products in the catalog.",
+    helpWeak1: "You need one item right now: checking one nearby store may be enough.",
+    helpWeak2: "There are few chains nearby, or a chain has few products in the catalog.",
+    helpWeak3: "Loose products sold by weight and packaged products cannot always be compared directly.",
     helpWeak4: "Weighted (per kg) vs packed items — direct comparison is less reliable.",
     helpChainsTitle: "Chains and dates",
-    helpChainsBody: "Checkboxes control which chains enter the comparison. Save / Reset are remembered in this browser. The date under the name is when that chain last appeared in the data. Yellow means data is near the ~3-day freshness limit.",
-    helpModesTitle: "Catalog and basket",
-    helpModesBody: "Catalog — find and compare one product. Basket — compare the whole purchase (total, coverage, recommendation). It works best with a real list of 10–30 items, not a single yogurt.",
-    helpLimitsTitle: "Limits",
-    helpLim1: "This is not a store site: no live shelf stock and no delivery.",
-    helpLim2: "Promotions, club prices and personal discounts may differ from the price file.",
-    helpLim3: "Small or local chains may be incomplete in the catalog.",
-    helpTip: "💡 Tip: save your local chains, build a real basket, and look at coverage + total — not only one low price.",
+    helpChainsBody: "Under each chain name is the date when we last received its prices. A yellow frame means the data is 3 days old or more, so the shelf price may have changed.",
+    helpModesTitle: "How to read the result",
+    helpRead1: "\"N of M products\" (coverage) is how many items from your basket are available in that chain. \"Has all items\" means M of M.",
+    helpRead2: "If a chain is missing some items, its total covers only the items it has, so it cannot be compared with a chain that has them all. Missing items are listed.",
+    helpRead3: "Under the recommendation you see how much cheaper it is than the next chain. The \"Reference prices\" table compares the recommended chain's price for each item with the median across all chains (red means more than 20% above the median).",
+    helpRead4: "Above the results are two switches: \"Only chains with full basket coverage\" and \"Compare only products available in all selected chains\".",
+    helpLimitsTitle: "Limitations",
+    helpLim1: "This is not a store: no delivery and no live stock information.",
+    helpLim2: "Promotions, club-card and personal discounts may be missing from the price files.",
+    helpLim3: "Information about small or local chains in the catalog may be incomplete.",
+    helpTip: "💡 Tip: save the chains in your area, build a realistic basket (10 items or more), and look at both the total and how many of your items each chain carries.",
     helpClose: "Close",
   }
 };
@@ -1756,6 +1771,9 @@ function renderResults() {
       <td>${statusText}</td></tr>`;
   });
   html += `</table>`;
+  if (totals.some(t => t.found > 0 && !t.complete)) {
+    html += `<div style="font-size:.78rem;color:var(--dim);margin-top:8px;">${escapeHtml(x.partialNote || "")}</div>`;
+  }
 
   if (totals.length > 0) {
     const ranked = totals.filter(t => t.found > 0);
