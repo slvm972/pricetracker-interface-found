@@ -92,6 +92,9 @@ header{background:var(--surf);border-bottom:1px solid var(--brd);padding:12px 20
 .fb-write:hover,.fb-copy:hover{background:var(--acc-a12);}
 .site-foot{max-width:900px;margin:28px auto 22px;padding:14px 20px 0;border-top:1px solid var(--brd);text-align:center;font-size:.76rem;line-height:1.55;color:var(--dim);}
 .site-foot a{color:var(--acc);cursor:pointer;text-decoration:underline;margin-inline-start:6px;white-space:nowrap;}
+@media (max-width:700px),(max-height:520px){header{position:static;padding:10px 14px;gap:8px;}}
+.to-top{position:fixed;right:14px;bottom:18px;width:44px;height:44px;border-radius:50%;border:1px solid var(--acc);background:var(--surf);color:var(--acc);font-size:1.25rem;line-height:1;cursor:pointer;z-index:60;box-shadow:0 2px 8px var(--shadow);display:none;font-family:inherit;}
+.to-top.show{display:block;}
 .help-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-bottom:16px;font-size:.8rem;color:var(--dim);}
 .help-flow span{background:var(--surf2);border:1px solid var(--brd);border-radius:8px;padding:4px 8px;color:var(--txt);}
 .help-sec{margin:0 0 14px 0;padding-bottom:12px;border-bottom:1px solid var(--brd);}
@@ -306,6 +309,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:.78rem;margin-inline-start:6
 </div>
 
 
+<button type="button" id="to-top" class="to-top" aria-label="Up">&uarr;</button>
 <footer class="site-foot">
   <span data-t="footNote">Цены взяты из публичных прайс-листов, которые магазины публикуют сами; цена на полке и на кассе может отличаться.</span>
   <a id="foot-fb" role="button" tabindex="0" data-t="feedbackBtn">Обратная связь</a>
@@ -406,6 +410,8 @@ function updateThemeBtn() {
   const label = isLight ? x.themeToDark : x.themeToLight;
   const name = isLight ? x.themeDarkName : x.themeLightName;
   btn.textContent = (isLight ? "\u263E" : "\u2600") + (name ? " " + name : "");
+  const tt = document.getElementById("to-top");
+  if (tt && x.toTop) { tt.title = x.toTop; tt.setAttribute("aria-label", x.toTop); }
   if (label) { btn.title = label; btn.setAttribute("aria-label", label); }
 }
 document.getElementById("theme-btn").addEventListener("click", () => {
@@ -472,6 +478,7 @@ const LANG = {
     footNote: "המחירים נלקחים ממחירונים ציבוריים שהחנויות מפרסמות בעצמן; המחיר על המדף או בקופה עשוי להיות שונה.",
     feedbackSubject: "Price Tracker: משוב",
     ruHint: "נסו מילה אחרת או בחרו קטגוריה.",
+    toTop: "למעלה",
     feedbackBody: "שלום!\n\nנושא (מחיר שגוי / חסרה רשת או מוצר / תקלה באתר / הצעה):\n\nהמוצר או הרשת:\n\nההודעה:\n",
     helpTitle: "עזרה — Price Tracker",
     helpFlow1: "① קטלוג",
@@ -565,6 +572,7 @@ const LANG = {
     footNote: "Цены взяты из публичных прайс-листов, которые магазины публикуют сами; цена на полке и на кассе может отличаться.",
     feedbackSubject: "Price Tracker: обратная связь",
     ruHint: "Названия товаров в базе на иврите. Попробуйте другое слово, выберите категорию или напишите нам, какого слова не хватает.",
+    toTop: "Наверх",
     feedbackBody: "Здравствуйте!\n\nТема (неверная цена / нет сети или товара / ошибка сайта / предложение):\n\nТовар или сеть:\n\nСообщение:\n",
     helpTitle: "Справка — Price Tracker",
     helpFlow1: "① Каталог",
@@ -576,7 +584,7 @@ const LANG = {
     helpWhatBody: "Помогает понять, в каком магазине выгоднее купить весь ваш список продуктов. Вы собираете корзину, а сервис показывает, сколько она стоит в каждой сети и сколько ваших товаров там есть. Цены берутся из официальных файлов цен, которые торговые сети публикуют сами, без рекламы. Сравниваются одинаковые товары (по штрихкоду): именно это молоко с этим же молоком.",
     helpStepsTitle: "Как пользоваться (по шагам)",
     helpStep1: "Выберите магазины. Вверху страницы кнопки с названиями сетей. Нажмите на те, куда вам удобно ходить: они станут синими. Затем нажмите «Сохранить сети», и выбор запомнится в этом браузере.",
-    helpStep2: "Найдите товар. В «Каталоге» введите название в строку поиска, например «молоко», «яйца» или «зубная паста», или нажмите кнопку категории. Поиск понимает самые частые русские слова. Сами названия товаров в базе на иврите, как на упаковке. Если слово не нашлось, попробуйте другое, выберите категорию или впишите название на иврите. Не хватает слова? Напишите нам (кнопка «Обратная связь»).",
+    helpStep2: "Найдите товар. В «Каталоге» введите название в строку поиска, например «молоко», «яйца» или «зубная паста», или нажмите кнопку категории. Поиск понимает самые частые русские и английские слова. Сами названия товаров в базе на иврите, как на упаковке. Если слово не нашлось, попробуйте другое, выберите категорию или впишите название на иврите. Не хватает слова? Напишите нам (кнопка «Обратная связь»).",
     helpStep3: "Положите в корзину. Под нужным товаром нажмите «В корзину +». Так сделайте для каждого товара.",
     helpStep4: "Откройте «Корзину» (кнопка вверху справа). Товары и количества сохраняются в этом браузере.",
     helpStep5: "Выберите, где покупать. Для каждой сети показаны сумма корзины и «N из M товаров»: сколько товаров из вашей корзины есть в этой сети. Рекомендуется сеть, где есть больше всего ваших товаров, а среди таких самая дешёвая.",
@@ -658,6 +666,7 @@ const LANG = {
     footNote: "Prices come from public price lists that the stores publish themselves; the shelf or checkout price may differ.",
     feedbackSubject: "Price Tracker: feedback",
     ruHint: "Product names in the database are in Hebrew. Try another word, pick a category, or tell us which word is missing.",
+    toTop: "Back to top",
     feedbackBody: "Hello!\n\nTopic (wrong price / missing chain or product / site problem / suggestion):\n\nProduct or chain:\n\nMessage:\n",
     helpTitle: "Help — Price Tracker",
     helpFlow1: "① Catalog",
@@ -669,7 +678,7 @@ const LANG = {
     helpWhatBody: "Helps you see which supermarket is cheapest for your whole shopping list. You build a basket, and the service shows what it costs in each chain and how many of your items that chain carries. Prices come from the official price files that the chains publish themselves, not from advertising. We compare identical products (by barcode): this exact milk against the same milk.",
     helpStepsTitle: "How to use it (step by step)",
     helpStep1: "Pick your stores. The chain buttons at the top turn blue when selected. Click \"Save chains\" and your choice is remembered in this browser.",
-    helpStep2: "Find a product. In the Catalog, type a name in the search box or tap a category. Product names are stored in Hebrew, as on the packaging, so type the Hebrew name or use the categories. Not found? Tell us which word is missing (Feedback button).",
+    helpStep2: "Find a product. In the Catalog, type a name in the search box (for example \"milk\", \"eggs\" or \"toothpaste\") or tap a category. Search understands common English and Russian words. The product names themselves are stored in Hebrew, as on the packaging. If a word is not found, try another one, pick a category or type the Hebrew name. Missing a word? Tell us (Feedback button).",
     helpStep3: "Add it to the basket. Click \"Add to basket +\" under each product you need.",
     helpStep4: "Open the Basket (top right). Items and quantities are saved in this browser.",
     helpStep5: "Choose where to buy. Each chain shows the basket total and \"N of M products\": how many of your items that chain carries. The recommended chain is the one that carries the most of your items and, among those, is the cheapest.",
@@ -1143,29 +1152,65 @@ function altTest(alt, text) {
   return text.includes(alt);
 }
 // Разбор строки поиска на группы: внутри группы варианты (ИЛИ), между группами И.
+// ===== Поиск по-английски: те же ивритские варианты, слова должны совпасть целиком =====
+const EN_STOP = new Set(["of","for","and","the","a","an","with","in","on","to"]);
+const EN_PHRASES = [[["ice","cream"],["גלידה","גלידת","גלידות","שלגון"]],[["sour","cream"],["שמנת חמוצה"]],[["olive","oil"],["שמן זית"]],[["sunflower","oil"],["שמן חמניות"]],[["vegetable","oil"],["שמן="]],[["toilet","paper"],["נייר טואלט"]],[["paper","towels"],["מגבות נייר"]],[["paper","towel"],["מגבות נייר"]],[["dog","food"],["לכלב"]],[["cat","food"],["לחתול"]],[["chicken","breast"],["חזה עוף"]],[["chicken","fillet"],["פילה עוף"]],[["washing","powder"],["אבקת כביסה"]],[["laundry","detergent"],["אבקת כביסה"]],[["dish","soap"],["נוזל כלים"]],[["dishwashing","liquid"],["נוזל כלים"]],[["peanut","butter"],["חמאת בוטנים"]],[["tomato","paste"],["רסק עגבניות"]],[["baby","food"],["מחית","מטרנה","סימילאק","נוטרילון"]],[["baby","formula"],["מטרנה","סימילאק","נוטרילון"]],[["garbage","bags"],["שקיות אשפה"]],[["trash","bags"],["שקיות אשפה"]],[["gluten","free"],["גלוטן"]],[["sugar","free"],["ללא סוכר","דיאט","זירו"]],[["shower","gel"],["רחצה"]],[["baking","paper"],["נייר אפיה"]],[["french","fries"],["צ'יפס","ציפס"]],[["sparkling","water"],["מים מוגזים","סודה"]],[["mineral","water"],["מינרלים","מים="]],[["milk","chocolate"],["שוקולד חלב"]],[["powdered","milk"],["אבקת חלב"]],[["minced","meat"],["בשר טחון"]],[["ground","beef"],["בשר טחון","טחון"]]];
+const EN_HE = [[["milk"],["חלב="]],[["kefir"],["קפיר"]],[["cottage"],["קוטג","גבינה לבנה"]],[["cheese","cheeses"],["גבינ"]],[["yogurt","yoghurt","yogurts"],["יוגורט"]],[["cream"],["שמנת"]],[["butter"],["חמאה","חמאת"]],[["margarine"],["מרגרינה"]],[["egg","eggs"],["ביצים","ביצי","ביצה"],["קינדר","ביצי דג","אטריות","איטריות","פסטה","שוקולד"]],[["mozzarella"],["מוצרלה"]],[["feta"],["פטה","בולגרית"]],[["parmesan"],["פרמזן"]],[["gouda"],["גאודה"]],[["cocoa"],["קקאו","שוקו"]],[["chicken","poultry"],["עוף","עופות"]],[["turkey"],["הודו"]],[["beef","meat"],["בקר","בשר"]],[["lamb"],["כבש","טלה"]],[["pork"],["חזיר"]],[["minced","mince"],["טחון"]],[["sausage","sausages"],["נקניקיות","נקניק"]],[["salami","ham","pastrami"],["נקניק","סלמי","פסטרמה"]],[["schnitzel","schnitzels","cutlet","cutlets"],["שניצל","קציצות"]],[["burger","burgers","hamburger"],["המבורגר"]],[["steak"],["סטייק"]],[["breast"],["חזה"]],[["fillet","filet"],["פילה"]],[["wings"],["כנפיים"]],[["liver"],["כבד"]],[["fish"],["דג=","דגים=","דגי="]],[["tuna"],["טונה"]],[["salmon"],["סלמון"]],[["herring"],["הרינג"]],[["sardine","sardines"],["סרדין"]],[["shrimp","shrimps","prawn","prawns"],["שרימפס"]],[["bread"],["לחם"]],[["bun","buns","roll","rolls"],["לחמניות","לחמניה"]],[["pita","pitta"],["פיתה","פיתות","לאפה"]],[["challah","hallah"],["חלה="]],[["baguette"],["באגט"]],[["toast"],["טוסט"]],[["cracker","crackers"],["קרקר"]],[["matzo","matzah","matza"],["מצה","מצות"]],[["cake","cakes"],["עוגה","עוגת","עוגות"]],[["cookie","cookies","biscuit","biscuits"],["עוגיות","ביסקוויט"]],[["wafer","wafers","waffle","waffles"],["וופל"]],[["croissant","croissants"],["קרואסון"]],[["pizza"],["פיצה"]],[["tortilla","tortillas"],["טורטיה"]],[["burekas","bourekas"],["בורקס"]],[["rice"],["אורז"]],[["buckwheat"],["כוסמת"]],[["oats","oatmeal"],["שיבולת שועל","שועל"]],[["semolina"],["סולת"]],[["couscous"],["קוסקוס"]],[["bulgur"],["בורגול"]],[["pasta","spaghetti","macaroni"],["פסטה","ספגטי"]],[["noodles","noodle"],["אטריות","נודלס"]],[["flour"],["קמח"]],[["starch","cornstarch"],["עמילן"]],[["cereal","cereals","cornflakes","flakes"],["דגני","דגנים","קורנפלקס","פתיתים"]],[["muesli","granola"],["גרנולה","מוזלי"]],[["lentils","lentil"],["עדשים"]],[["beans","bean"],["שעועית"]],[["peas","pea"],["אפונה"]],[["chickpeas","chickpea","hummus","humus","hommus"],["חומוס"]],[["corn"],["תירס"]],[["popcorn"],["פופקורן"]],[["oil"],["שמן="]],[["olive","olives"],["זית","זיתים"]],[["sunflower"],["חמניות"]],[["sesame"],["שומשום"]],[["tahini","tahina"],["טחינה"]],[["salt"],["מלח="]],[["sugar"],["סוכר="]],[["pepper"],["פלפל"]],[["paprika"],["פפריקה"]],[["cinnamon"],["קינמון"]],[["dill"],["שמיר"]],[["parsley"],["פטרוזיליה"]],[["basil"],["בזיליקום"]],[["mint"],["נענע","מנטה"]],[["garlic"],["שום="]],[["onion","onions"],["בצל"]],[["vinegar"],["חומץ"]],[["ketchup","catsup"],["קטשופ"]],[["mayonnaise","mayo"],["מיונז"]],[["mustard"],["חרדל"]],[["sauce","sauces"],["רוטב"]],[["soy"],["סויה"]],[["pesto"],["פסטו"]],[["tomato","tomatoes"],["עגבני"]],[["spice","spices","seasoning"],["תבלין","תבלינים"]],[["vanilla"],["וניל"]],[["yeast"],["שמרים"]],[["honey"],["דבש="]],[["jam"],["ריבה","קונפיטורה","ריבת"]],[["syrup"],["סירופ"]],[["spread"],["ממרח"]],[["peanut","peanuts"],["בוטנים","בוטן"]],[["canned","preserves"],["שימורי","שימורים"]],[["pickles","pickled"],["כבוש","חמוצים"]],[["soup"],["מרק"]],[["tofu"],["טופו"]],[["sushi"],["סושי"]],[["frozen"],["קפוא"]],[["cucumber","cucumbers"],["מלפפון"],["אבקת"]],[["carrot","carrots"],["גזר"]],[["potato","potatoes"],["תפוחי אדמה","תפו\"א","תפוא"]],[["cabbage"],["כרוב"]],[["cauliflower"],["כרובית"]],[["beet","beets","beetroot"],["סלק"]],[["eggplant","aubergine"],["חציל"]],[["zucchini","courgette"],["קישוא"]],[["pumpkin"],["דלעת"]],[["lettuce","salad"],["חסה","סלט"]],[["spinach"],["תרד"]],[["mushroom","mushrooms"],["פטריות"]],[["broccoli"],["ברוקולי"]],[["radish"],["צנונית"]],[["celery"],["סלרי"]],[["avocado"],["אבוקדו"]],[["vegetable","vegetables","veggies"],["ירקות"]],[["apple","apples"],["תפוח=","תפוחים=","תפוחי עץ"],["תפוח אדמה","תפוחי אדמה"]],[["banana","bananas"],["בננה","בננות"]],[["orange","oranges"],["תפוז"]],[["mandarin","mandarins","clementine","clementines","tangerine"],["קלמנטינה","מנדרינה","מנדרין"]],[["lemon","lemons"],["לימון"]],[["grapefruit"],["אשכולית"]],[["grape","grapes"],["ענבים"]],[["watermelon"],["אבטיח"]],[["melon"],["מלון="]],[["strawberry","strawberries"],["תות"]],[["raspberry","raspberries"],["פטל"]],[["blueberry","blueberries"],["אוכמניות"]],[["cherry","cherries"],["דובדבן"]],[["peach","peaches","nectarine","nectarines"],["אפרסק","נקטרינה"]],[["apricot","apricots"],["משמש"]],[["plum","plums"],["שזיף"]],[["pear","pears"],["אגס"]],[["mango"],["מנגו"]],[["pineapple"],["אננס"]],[["kiwi"],["קיווי"]],[["pomegranate"],["רימון"]],[["coconut"],["קוקוס"]],[["dates"],["תמר"]],[["raisins"],["צימוקים"]],[["fruit","fruits"],["פירות"]],[["dried"],["מיובש"]],[["nuts","nut","walnut","walnuts"],["אגוז"]],[["almond","almonds"],["שקד"]],[["pistachio","pistachios"],["פיסטוק"]],[["cashew","cashews"],["קשיו"]],[["hazelnut","hazelnuts"],["לוז"]],[["seeds"],["גרעינים","גרעיני"]],[["pecan","pecans"],["פקאן"]],[["water"],["מים="]],[["mineral"],["מינרלים"]],[["soda","sparkling","lemonade"],["מוגז","לימונדה","סודה"]],[["juice","juices"],["מיץ"]],[["cola","coke"],["קולה"]],[["beer"],["בירה"]],[["wine"],["יין="]],[["vodka"],["וודקה"]],[["whisky","whiskey"],["וויסקי"]],[["cognac","brandy"],["קוניאק","ברנדי"]],[["champagne","prosecco"],["שמפניה","מבעבע"]],[["liqueur"],["ליקר"]],[["coffee"],["קפה"]],[["tea"],["תה="]],[["energy"],["אנרגיה"]],[["capsules","capsule"],["קפסולות"]],[["drink","drinks","beverage","beverages"],["משקה"]],[["chocolate"],["שוקולד"]],[["candy","candies","sweets"],["סוכריות","ממתק","פרלינים","בונבוניירה"]],[["gum"],["מסטיק"]],[["marshmallow","marshmallows"],["מרשמלו"]],[["halva","halvah"],["חלבה"]],[["chips","crisps"],["ציפס","חטיף"]],[["snack","snacks"],["חטיף"]],[["pudding","dessert"],["פודינג","מעדן"]],[["pretzel","pretzels"],["בייגלה"]],[["soap"],["סבון"]],[["shampoo"],["שמפו"]],[["conditioner"],["מרכך"]],[["toothpaste"],["משחת שיניים"]],[["toothbrush"],["מברשת שיניים"]],[["deodorant"],["דאודורנט"]],[["razor","razors"],["סכיני גילוח","גילוח"]],[["pads"],["תחבושות"]],[["tampon","tampons"],["טמפון"]],[["diapers","diaper","nappies"],["חיתולים","טיטולים"]],[["napkins","tissues"],["מפיות","מגבונים"]],[["wipes"],["מגבונים"]],[["towel","towels"],["מגבות"]],[["detergent"],["אבקת כביסה","כביסה"]],[["bleach"],["אקונומיקה"]],[["sponge","sponges"],["ספוג"]],[["gloves"],["כפפות"]],[["batteries","battery"],["סוללות"]],[["bulb","bulbs"],["נורה","נורת"]],[["candles","candle"],["נרות"]],[["vitamin","vitamins"],["ויטמין"]],[["organic"],["אורגני"]],[["vegan"],["טבעוני"]],[["lactose"],["לקטוז"]],[["protein"],["חלבון","פרו"]],[["bags","bag"],["שקיות","שקית"]],[["foil"],["אלומיניום"]],[["cups","cup"],["כוסות"]],[["plates","plate"],["צלחות"]],[["bottle","bottles"],["בקבוק"]],[["jar","jars"],["צנצנת"]],[["dog"],["לכלב","כלב"]],[["cat"],["לחתול","חתול"]],[["baby"],["לתינוק","לילדים","תינוק"]],[["kids","children"],["לילדים"]],[["sweetener","stevia"],["ממתיק","סטיביה","סוכרלוז","סוכרזית"]]];
+function enWord(w) { const x = w.replace(/[^a-z0-9]/g, ""); return /^[a-z]+$/.test(x) ? x : null; }
+function enLookup(word) {
+  const out = [], nots = [];
+  for (const [forms, alts, no] of EN_HE) {
+    if (forms.includes(word)) {
+      for (const a of alts) if (!out.includes(a)) out.push(a);
+      if (no) for (const a of no) if (!nots.includes(a)) nots.push(a);
+    }
+  }
+  out.nots = nots;
+  return out;
+}
+// Разбор строки поиска на группы: внутри группы варианты (ИЛИ), между группами И.
 function parseQuery(str) {
   const raw = String(str || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const tokens = raw.map(t => ({ raw: t, ru: RU_RE.test(t) ? ruWord(t) : null }))
-                    .filter(t => !(t.ru !== null && RU_STOP.has(t.ru)));
+  const tokens = raw.map(t => {
+    const isRu = RU_RE.test(t);
+    return { raw: t, ru: isRu ? ruWord(t) : null, en: isRu ? null : enWord(t) };
+  }).filter(t => !((t.ru !== null && RU_STOP.has(t.ru)) || (t.en !== null && EN_STOP.has(t.en))));
   const groups = [];
   let unknownRu = false;
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
-    if (t.ru === null) { groups.push({ alts: [t.raw], raw: t.raw }); continue; }
+    if (t.ru === null && t.en === null) { groups.push({ alts: [t.raw], raw: t.raw }); continue; }
     let used = false;
-    for (const [pre, alts] of RU_PHRASES) {
-      if (i + pre.length <= tokens.length &&
-          pre.every((p, k) => tokens[i + k].ru !== null && tokens[i + k].ru.startsWith(p))) {
-        groups.push({ alts, raw: null, tr: true });
-        i += pre.length - 1;
-        used = true;
-        break;
+    if (t.ru !== null) {
+      for (const [pre, alts] of RU_PHRASES) {
+        if (i + pre.length <= tokens.length &&
+            pre.every((p, k) => tokens[i + k].ru !== null && tokens[i + k].ru.startsWith(p))) {
+          groups.push({ alts, raw: null, tr: true });
+          i += pre.length - 1;
+          used = true;
+          break;
+        }
+      }
+    } else {
+      for (const [pre, alts] of EN_PHRASES) {
+        if (i + pre.length <= tokens.length && pre.every((p, k) => tokens[i + k].en === p)) {
+          groups.push({ alts, raw: null, tr: true });
+          i += pre.length - 1;
+          used = true;
+          break;
+        }
       }
     }
     if (used) continue;
-    const alts = ruLookup(t.ru);
-    if (alts.length) groups.push({ alts, raw: null, tr: true, nots: alts.nots || [] });
-    else { groups.push({ alts: [t.raw], raw: t.raw }); unknownRu = true; }
+    if (t.ru !== null) {
+      const alts = ruLookup(t.ru);
+      if (alts.length) groups.push({ alts, raw: null, tr: true, nots: alts.nots || [] });
+      else { groups.push({ alts: [t.raw], raw: t.raw }); unknownRu = true; }
+    } else {
+      const alts = enLookup(t.en);
+      if (alts.length) groups.push({ alts: alts.concat([t.en + "="]), raw: null, tr: true, nots: alts.nots || [] });
+      else { groups.push({ alts: [t.raw], raw: t.raw }); if (t.en.length >= 3) unknownRu = true; }
+    }
   }
   return { groups, unknownRu };
 }
@@ -1899,6 +1944,14 @@ function copyFeedbackAddr() {
   } catch (e) { fallback(); }
 }
 document.getElementById("fb-btn").onclick = openFeedback;
+(function () {
+  const tt = document.getElementById("to-top");
+  if (!tt) return;
+  const upd = () => { tt.classList.toggle("show", (window.scrollY || document.documentElement.scrollTop) > 700); };
+  window.addEventListener("scroll", upd, { passive: true });
+  tt.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  upd();
+})();
 document.getElementById("foot-fb").onclick = openFeedback;
 document.getElementById("foot-fb").addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openFeedback(); }
