@@ -226,6 +226,14 @@ h2 small{font-weight:400;color:var(--dim);font-size:.78rem;margin-inline-start:6
 </style>
 </head>
 <body>
+<script>
+(function(){var l=null;try{l=localStorage.getItem("pt_lang");}catch(e){}
+if(l!=="ru"&&l!=="he"&&l!=="en"){l="en";try{var a=[];if(navigator.languages&&navigator.languages.length){for(var i=0;i<navigator.languages.length;i++)a.push(navigator.languages[i]);}
+if(navigator.language)a.push(navigator.language);if(navigator.userLanguage)a.push(navigator.userLanguage);
+for(var j=0;j<a.length;j++){var p=String(a[j]||"").toLowerCase().replace("_","-").split("-")[0];if(p==="ru"){l="ru";break;}if(p==="he"||p==="iw"){l="he";break;}}}catch(e){}}
+var h=document.documentElement;h.setAttribute("lang",l);h.setAttribute("dir",l==="he"?"rtl":"ltr");
+if(l!=="he")document.body.classList.add("ltr");})();
+</script>
 
 <header>
 <span class="logo">🛒 <b>price</b>tracker</span>
