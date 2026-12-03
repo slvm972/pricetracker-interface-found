@@ -261,7 +261,7 @@ if(l!=="he")document.body.classList.add("ltr");})();
     <span class="chain-save-msg" id="chain-save-msg" aria-live="polite"></span>
   </div>
   <p class="chains-hint" id="chains-hint" data-t="chainsHint">По умолчанию включены сети с наибольшим числом товаров. Остальные можно добавить нажатием.</p>
-  <div class="coverage-row" id="coverage-row">
+  <div class="coverage-row" id="coverage-row" style="display:none">
     <label class="toggle-label">
       <input type="checkbox" class="toggle-cb" id="full-cover-toggle">
       <span data-t="fullCover">Только сети с полным покрытием корзины</span>
@@ -1288,15 +1288,27 @@ function updateBasketBadge() {
   el.classList.toggle("hidden", n === 0);
 }
 
-function setMode(mode) {
+// Prepare product categories in small chunks after first paint (keeps the page responsive)
+function warmClassifyCache() {
+  let i = 0;
+  const step = () => {
+    const end = Math.min(i + 400, CATALOG_SAFE.length);
+    for (; i < end; i++) classifyItem(CATALOG_SAFE[i]);
+    if (i < CATALOG_SAFE.length) setTimeout(step, 0);
+  };
+  setTimeout(step, 600);
+}
+
+function setMode(mode, skipRender) {
   appMode = mode;
   document.getElementById("mode-catalog").classList.toggle("hidden", mode !== "catalog");
   document.getElementById("mode-basket").classList.toggle("hidden", mode !== "basket");
   document.getElementById("nav-catalog").classList.toggle("on", mode === "catalog");
   document.getElementById("nav-basket").classList.toggle("on", mode === "basket");
   document.getElementById("coverage-row").style.display = mode === "basket" ? "" : "none";
+  if (skipRender) return;
   if (mode === "catalog") renderCatalog();
-  else { renderBasketCatalog(); renderBasket(); renderResults(); }
+  else { buildFilterPanels(); renderBasketCatalog(); renderBasket(); renderResults(); }
 }
 
 // ── Chains ───────────────────────────────────────────────────────
@@ -2048,12 +2060,10 @@ document.getElementById("q").addEventListener("input", e => {
   }, 200);
 });
 
-buildChainGrid();
-buildCatChips();
-buildFilterPanels();
 applyLang();
-setMode("catalog");
+setMode("catalog", true);
 updateBasketBadge();
+warmClassifyCache();
 </script>
 </body>
 </html>
