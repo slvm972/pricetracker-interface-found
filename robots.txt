@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pricetracker-1w8.pages.dev/sitemap.xml
