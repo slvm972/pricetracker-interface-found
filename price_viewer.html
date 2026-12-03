@@ -1448,17 +1448,35 @@ function filtCatalog() {
   });
 }
 function doSort(arr) {
-  if (catSrt === "save") return [...arr].sort((a,b) => saveV(activeCh(b)) - saveV(activeCh(a)));
-  if (catSrt === "asc") return [...arr].sort((a,b) => minP(activeCh(a)) - minP(activeCh(b)));
-  if (catSrt === "desc") return [...arr].sort((a,b) => minP(activeCh(b)) - minP(activeCh(a)));
-  const pq = parseQuery(catQ);
-  let rel = null;
-  if (pq.groups.length) { rel = new Map(); arr.forEach(it => rel.set(it, relWord(it, pq))); }
-  return [...arr].sort((a,b) => {
-    if (rel) { const ra = rel.get(a), rb = rel.get(b); if (ra !== rb) return ra - rb; }
-    const da = Object.keys(activeCh(a)).length, db = Object.keys(activeCh(b)).length;
-    return db - da || minP(activeCh(a)) - minP(activeCh(b));
+  // Decorate once (count of active chains, min price, saving), then sort by plain numbers.
+  const dec = arr.map(it => {
+    const v = Object.values(activeCh(it));
+    return { it, n: v.length, mn: Math.min(...v), sv: v.length < 2 ? 0 : +(Math.max(...v) - Math.min(...v)).toFixed(2) };
   });
+  let cmp;
+  if (catSrt === "save") cmp = (a, b) => b.sv - a.sv;
+  else if (catSrt === "asc") cmp = (a, b) => a.mn - b.mn;
+  else if (catSrt === "desc") cmp = (a, b) => b.mn - a.mn;
+  else {
+    const pq = parseQuery(catQ);
+    let rel = null;
+    if (pq.groups.length) { rel = new Map(); arr.forEach(it => rel.set(it, relWord(it, pq))); }
+    cmp = (a, b) => {
+      if (rel) { const ra = rel.get(a.it), rb = rel.get(b.it); if (ra !== rb) return ra - rb; }
+      return b.n - a.n || a.mn - b.mn;
+    };
+  }
+  return dec.sort(cmp).map(d => d.it);
+}
+
+// Remember the last filtered+sorted list: page changes do not need a new sort.
+let _catMemoKey = "", _catMemoVal = null;
+function catalogSorted() {
+  const key = [catQ, catSrt, activeCategory, lang, [...selectedChains].sort().join(",")].join("|");
+  if (_catMemoVal && key === _catMemoKey) return _catMemoVal;
+  const s = doSort(filtCatalog());
+  _catMemoKey = key; _catMemoVal = s;
+  return s;
 }
 
 function renderGrid(sl) {
@@ -1517,7 +1535,7 @@ function renderCompare(sl) {
 
 function renderCatalog() {
   const x = L();
-  const f = filtCatalog(), s = doSort(f), total = s.length;
+  const s = catalogSorted(), total = s.length;
   const sl = s.slice((catPg-1)*PG, catPg*PG);
   document.getElementById("cnt").textContent = total.toLocaleString();
   const res = document.getElementById("res");
