@@ -719,6 +719,23 @@ const LANG = {
   }
 };
 
+const CATEGORY_MAP = [
+  { id: "dairy", nameRu: "Молочные продукты", nameHe: "מוצרי חלב", nameEn: "Dairy" },
+  { id: "bakery", nameRu: "Хлеб и выпечка", nameHe: "לחם ומאפים", nameEn: "Bread & bakery" },
+  { id: "drinks", nameRu: "Напитки", nameHe: "שתייה", nameEn: "Drinks" },
+  { id: "grocery", nameRu: "Бакалея и крупы", nameHe: "מכולת ודגנים", nameEn: "Groceries & grains" },
+  { id: "coffee_tea", nameRu: "Кофе и чай", nameHe: "קפה ותה", nameEn: "Coffee & tea" },
+  { id: "meat_fish", nameRu: "Мясо, птица, рыба", nameHe: "בשר, עוף ודגים", nameEn: "Meat, poultry & fish" },
+  { id: "ready", nameRu: "Готовая еда и салаты", nameHe: "מוכן וסלטים", nameEn: "Ready meals & salads" },
+  { id: "produce", nameRu: "Овощи и фрукты", nameHe: "ירקות ופירות", nameEn: "Fruit & vegetables" },
+  { id: "snacks", nameRu: "Сладости и снеки", nameHe: "מתוקים וחטיפים", nameEn: "Sweets & snacks" },
+  { id: "sauces", nameRu: "Соусы и консервы", nameHe: "רטבים ושימורים", nameEn: "Sauces & canned" },
+  { id: "baby", nameRu: "Детское", nameHe: "לתינוקות", nameEn: "Baby" },
+  { id: "personal_care", nameRu: "Гигиена и уход", nameHe: "היגיינה וטיפוח", nameEn: "Personal care" },
+  { id: "household", nameRu: "Быт и уборка", nameHe: "ניקיון ובית", nameEn: "Household & cleaning" },
+  { id: "other", nameRu: "Прочее", nameHe: "אחר", nameEn: "Other" }
+];
+
 // Early paint: fill the header and static texts BEFORE data.js loads,
 // so the layout does not jump when applyLang() runs after data.js arrives.
 (function () {
@@ -744,27 +761,27 @@ const LANG = {
       ph.textContent = "00.00.0000 00:00";
       upd.appendChild(ph);
     }
+    var chips = document.getElementById("cat-chips");
+    if (chips && typeof CATEGORY_MAP !== "undefined") {
+      var esc = function (s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+        });
+      };
+      var h = '<button type="button" class="chip on" data-cat="">' + esc(x.catAll) + '</button>';
+      CATEGORY_MAP.forEach(function (c) {
+        var label = code === "he" ? (c.nameHe || c.nameRu || c.id)
+          : code === "en" ? (c.nameEn || c.nameRu || c.id)
+          : (c.nameRu || c.nameEn || c.id);
+        h += '<button type="button" class="chip" data-cat="' + String(c.id).replace(/"/g, "&quot;") + '">' + esc(label) + '</button>';
+      });
+      chips.innerHTML = h;
+    }
   } catch (e) {}
 })();
 </script>
 <script src="data.js"></script>
 <script>
-const CATEGORY_MAP = [
-  { id: "dairy", nameRu: "Молочные продукты", nameHe: "מוצרי חלב", nameEn: "Dairy" },
-  { id: "bakery", nameRu: "Хлеб и выпечка", nameHe: "לחם ומאפים", nameEn: "Bread & bakery" },
-  { id: "drinks", nameRu: "Напитки", nameHe: "שתייה", nameEn: "Drinks" },
-  { id: "grocery", nameRu: "Бакалея и крупы", nameHe: "מכולת ודגנים", nameEn: "Groceries & grains" },
-  { id: "coffee_tea", nameRu: "Кофе и чай", nameHe: "קפה ותה", nameEn: "Coffee & tea" },
-  { id: "meat_fish", nameRu: "Мясо, птица, рыба", nameHe: "בשר, עוף ודגים", nameEn: "Meat, poultry & fish" },
-  { id: "ready", nameRu: "Готовая еда и салаты", nameHe: "מוכן וסלטים", nameEn: "Ready meals & salads" },
-  { id: "produce", nameRu: "Овощи и фрукты", nameHe: "ירקות ופירות", nameEn: "Fruit & vegetables" },
-  { id: "snacks", nameRu: "Сладости и снеки", nameHe: "מתוקים וחטיפים", nameEn: "Sweets & snacks" },
-  { id: "sauces", nameRu: "Соусы и консервы", nameHe: "רטבים ושימורים", nameEn: "Sauces & canned" },
-  { id: "baby", nameRu: "Детское", nameHe: "לתינוקות", nameEn: "Baby" },
-  { id: "personal_care", nameRu: "Гигиена и уход", nameHe: "היגיינה וטיפוח", nameEn: "Personal care" },
-  { id: "household", nameRu: "Быт и уборка", nameHe: "ניקיון ובית", nameEn: "Household & cleaning" },
-  { id: "other", nameRu: "Прочее", nameHe: "אחר", nameEn: "Other" }
-];
 
 const CATEGORY_PRIORITY = [
   "baby", "personal_care", "household", "ready", "dairy", "meat_fish", "bakery",
