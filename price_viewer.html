@@ -220,6 +220,8 @@ h2 small{font-weight:400;color:var(--dim);font-size:.78rem;margin-inline-start:6
 .coverage-note{font-size:.72rem;color:var(--dim);margin-top:4px;}
 .hidden{display:none !important;}
 .meta-line{font-size:.78rem;color:var(--dim);margin:8px 0;}
+.cat-hint{font-size:.78rem;color:var(--dim);margin:2px 0 8px;line-height:1.4;}
+.vsep{margin-inline-start:12px;}
 .secondary-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--brd);background:var(--surf2);color:var(--txt);cursor:pointer;font-family:inherit;font-size:.85rem;}
 .secondary-btn:hover{border-color:var(--acc);color:var(--acc);}
 .catalog-add-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px;}
@@ -287,13 +289,15 @@ if(l!=="he")document.body.classList.add("ltr");})();
     <div class="toolbar" id="cat-chips"></div>
     <div class="toolbar">
       <span class="meta-line" data-t="sortLabel">Сортировка:</span>
-      <button type="button" class="sb on" data-s="multi" data-t="sortNetworks">По сетям ↓</button>
-      <button type="button" class="sb" data-s="save" data-t="sortSaving">По экономии ↓</button>
-      <button type="button" class="sb" data-s="asc" data-t="sortAsc">Цена ↑</button>
-      <button type="button" class="sb" data-s="desc" data-t="sortDesc">Цена ↓</button>
-      <button type="button" class="vb on" id="bg" data-t="viewGrid">Карточки</button>
-      <button type="button" class="vb" id="bc" data-t="viewCompare">Сравнение</button>
+      <button type="button" class="sb on" data-s="multi" data-t="sortNetworks" data-tt="hintSort_multi">Больше сетей</button>
+      <button type="button" class="sb" data-s="save" data-t="sortSaving" data-tt="hintSort_save">Разница в цене</button>
+      <button type="button" class="sb" data-s="asc" data-t="sortAsc" data-tt="hintSort_asc">Дешевле сначала</button>
+      <button type="button" class="sb" data-s="desc" data-t="sortDesc" data-tt="hintSort_desc">Дороже сначала</button>
+      <span class="meta-line vsep" data-t="viewLabel">Вид:</span>
+      <button type="button" class="vb on" id="bg" data-t="viewGrid" data-tt="hintView_grid">Карточки</button>
+      <button type="button" class="vb" id="bc" data-t="viewCompare" data-tt="hintView_compare">Сети рядом</button>
     </div>
+    <div class="cat-hint" id="cat-hint" aria-live="polite"></div>
     <div class="meta-line"><span id="cnt">0</span> <span data-t="results">результатов</span></div>
     <div id="res" class="gv"></div>
     <div class="pager" id="pg"></div>
@@ -364,6 +368,17 @@ if(l!=="he")document.body.classList.add("ltr");})();
         <li data-t="helpStep4"></li>
         <li data-t="helpStep5"></li>
       </ol>
+    </div>
+    <div class="help-sec">
+      <h4 data-t="helpCatTitle">Каталог: сортировка и вид</h4>
+      <ul>
+        <li data-t="helpCat1"></li>
+        <li data-t="helpCat2"></li>
+        <li data-t="helpCat3"></li>
+        <li data-t="helpCat4"></li>
+        <li data-t="helpCat5"></li>
+        <li data-t="helpCat6"></li>
+      </ul>
     </div>
     <div class="help-sec">
       <h4 data-t="helpBestTitle">Когда сервис наиболее полезен</h4>
@@ -457,6 +472,21 @@ const LANG = {
     sortNetworks: "מס׳ רשתות ↓", sortSaving: "חיסכון ↓",
     sortAsc: "מחיר ↑", sortDesc: "מחיר ↓",
     viewGrid: "📦 כרטיסיות", viewCompare: "⚖️ השוואה",
+    // TODO: Hebrew texts below are a draft and need a native-speaker review
+    viewLabel: "תצוגה:",
+    hintSort_multi: "סדר: קודם מוצרים שנמצאים במספר הגדול ביותר של הרשתות שבחרתם.",
+    hintSort_save: "סדר: קודם מוצרים עם הפער הגדול ביותר בין הרשת היקרה לרשת הזולה (ב־₪).",
+    hintSort_asc: "סדר: מהמחיר הנמוך לגבוה. המחיר כפי שמופיע על המדף, בלי המרה לק״ג או לליטר.",
+    hintSort_desc: "סדר: מהמחיר הגבוה לנמוך. המחיר כפי שמופיע על המדף, בלי המרה לק״ג או לליטר.",
+    hintView_grid: "כרטיסיות: מוצגים מחירים רק ברשתות שבהן המוצר קיים; ✓ מסמן את המחיר הנמוך ביותר.",
+    hintView_compare: "השוואה: כל הרשתות שבחרתם בשורה אחת, כך רואים איפה המוצר חסר ובכמה הוא יקר יותר.",
+    helpCatTitle: "קטלוג: מיון ותצוגה",
+    helpCat1: "«מס׳ רשתות» (ברירת מחדל): קודם מוצרים שנמצאים במספר הגדול ביותר של הרשתות שבחרתם. אם הקלדתם מילה בחיפוש, קודם מוצרים שהמילה מופיעה בשמם קרוב יותר לתחילת השם.",
+    helpCat2: "«חיסכון»: קודם מוצרים עם הפער הגדול ביותר בין הרשת היקרה ביותר לזולה ביותר מבין הרשתות שבחרתם (בשקלים). כאן הבחירה בחנות חוסכת הכי הרבה. מוצרים שקיימים ברשת אחת בלבד, או שמחירם זהה בכל הרשתות, מופיעים בסוף.",
+    helpCat3: "«מחיר ↑» ו«מחיר ↓»: סדר לפי המחיר הנמוך ביותר של המוצר בין הרשתות שבחרתם. המחיר הוא כפי שמופיע על המדף, בלי המרה לקילוגרם או לליטר, ולכן אי אפשר להשוות כך מוצרים באריזות שונות.",
+    helpCat4: "«כרטיסיות»: לכל מוצר מוצגים מחירים רק ברשתות שנבחרו ושבהן הוא קיים. ✓ מסמן את המחיר הנמוך ביותר, והחצים ⬆ ⬇ מראים איך המחיר השתנה לעומת הנתונים הקודמים.",
+    helpCat5: "«השוואה»: שורה אחת לכל מוצר, ובה כל הרשתות שבחרתם. רואים איפה המוצר חסר, איפה הוא הכי זול ובכמה הוא יקר יותר במקומות אחרים.",
+    helpCat6: "«💰 חיסכון עד N ₪» בכרטיס הוא הפער בין הרשת היקרה לזולה מבין הרשתות שנבחרו עבור אותו מוצר; מוצג כשהפער גדול מ־0.30 ₪. כל הסדרים והסכומים מחושבים רק לפי הרשתות שנבחרו בראש העמוד.",
     results: "תוצאות",
     noResults: "לא נמצאו תוצאות", noData: "אין נתונים",
     cheapest: "זול✓", cheapestLabel: "הכי זול",
@@ -548,9 +578,23 @@ const LANG = {
     catalogTitle: "2. Каталог — сравнение товаров",
     basketTitle: "2. Добавьте товары в корзину",
     sortLabel: "Сортировка:",
-    sortNetworks: "По сетям ↓", sortSaving: "По экономии ↓",
-    sortAsc: "Цена ↑", sortDesc: "Цена ↓",
-    viewGrid: "📦 Карточки", viewCompare: "⚖️ Сравнение",
+    sortNetworks: "Больше сетей", sortSaving: "Разница в цене",
+    sortAsc: "Дешевле сначала", sortDesc: "Дороже сначала",
+    viewGrid: "📦 Карточки", viewCompare: "⚖️ Сети рядом",
+    viewLabel: "Вид:",
+    hintSort_multi: "Порядок: сначала товары, которые есть в большем числе выбранных вами сетей.",
+    hintSort_save: "Порядок: сначала товары с самой большой разницей между самой дорогой и самой дешёвой сетью (в ₪).",
+    hintSort_asc: "Порядок: от самой низкой цены к высокой. Цена как на ценнике, без пересчёта на кг или литр.",
+    hintSort_desc: "Порядок: от самой высокой цены к низкой. Цена как на ценнике, без пересчёта на кг или литр.",
+    hintView_grid: "Карточки: цены показаны только в тех сетях, где товар есть; ✓ отмечена самая низкая цена.",
+    hintView_compare: "Сети рядом: все выбранные сети в одной строке, видно, где товара нет и на сколько он дороже.",
+    helpCatTitle: "Каталог: сортировка и вид",
+    helpCat1: "«Больше сетей» (по умолчанию): сначала товары, которые есть в большем числе выбранных вами сетей. Если вы ввели слово в поиск, выше стоят товары, у которых это слово ближе к началу названия.",
+    helpCat2: "«Разница в цене»: сначала товары с самой большой разницей между самой дорогой и самой дешёвой из выбранных сетей (в шекелях). Здесь выбор магазина экономит больше всего. Товары, которые есть только в одной сети или стоят везде одинаково, идут в конце.",
+    helpCat3: "«Дешевле сначала» и «Дороже сначала»: порядок по самой низкой цене товара среди выбранных сетей. Цена берётся как на ценнике, без пересчёта на килограмм или литр, поэтому товары в разной фасовке так сравнивать нельзя.",
+    helpCat4: "«Карточки»: у каждого товара цены показаны только в тех выбранных сетях, где он есть. ✓ отмечена самая низкая цена, стрелки ⬆ ⬇ показывают, как цена изменилась по сравнению с предыдущими данными.",
+    helpCat5: "«Сети рядом»: каждый товар в одной строке, все выбранные вами сети подряд. Видно, где товара нет, где он дешевле всего и на сколько дороже в других сетях.",
+    helpCat6: "«💰 Экономия до N ₪» на карточке: это разница между самой дорогой и самой дешёвой из выбранных сетей для этого товара. Она показывается, если разница больше 0,30 ₪. Все порядки и суммы считаются только по сетям, выбранным вверху страницы.",
     results: "результатов",
     noResults: "Ничего не найдено", noData: "Нет данных",
     cheapest: "Дёшево✓", cheapestLabel: "Дешевле всех",
@@ -642,9 +686,23 @@ const LANG = {
     catalogTitle: "2. Catalog — compare products",
     basketTitle: "2. Add products to basket",
     sortLabel: "Sort:",
-    sortNetworks: "By chains ↓", sortSaving: "By savings ↓",
-    sortAsc: "Price ↑", sortDesc: "Price ↓",
-    viewGrid: "📦 Cards", viewCompare: "⚖️ Compare",
+    sortNetworks: "Most chains", sortSaving: "Biggest price gap",
+    sortAsc: "Cheapest first", sortDesc: "Priciest first",
+    viewGrid: "📦 Cards", viewCompare: "⚖️ Side by side",
+    viewLabel: "View:",
+    hintSort_multi: "Order: products available in more of your selected chains come first.",
+    hintSort_save: "Order: products with the biggest gap between the most and least expensive chain come first (in ₪).",
+    hintSort_asc: "Order: from the lowest price to the highest. Shelf price, not converted to per kg or per litre.",
+    hintSort_desc: "Order: from the highest price to the lowest. Shelf price, not converted to per kg or per litre.",
+    hintView_grid: "Cards: prices only in chains that carry the product; ✓ marks the lowest price.",
+    hintView_compare: "Side by side: all selected chains in one row, so you see where a product is missing and how much more it costs.",
+    helpCatTitle: "Catalog: sorting and view",
+    helpCat1: "“Most chains” (default): products available in more of your selected chains come first. If you typed a search word, products whose name has that word closer to the start come first.",
+    helpCat2: "“Biggest price gap”: products with the biggest difference between the most and least expensive of your selected chains come first (in shekels). This is where choosing the right store saves the most. Products sold in only one chain, or at the same price everywhere, come last.",
+    helpCat3: "“Cheapest first” and “Priciest first”: ordered by the lowest price of a product among your selected chains. The price is the shelf price, not converted to per kg or per litre, so products in different pack sizes cannot be compared this way.",
+    helpCat4: "“Cards”: for each product, prices are shown only in the selected chains that carry it. ✓ marks the lowest price; ⬆ ⬇ show how the price changed compared with the previous data.",
+    helpCat5: "“Side by side”: one row per product with all your selected chains in a row. You see where the product is missing, where it is cheapest and how much more it costs elsewhere.",
+    helpCat6: "“💰 Save up to N ₪” on a card is the difference between the most and least expensive of your selected chains for that product; it is shown when the difference is more than 0.30 ₪. All orders and amounts use only the chains selected at the top of the page.",
     results: "results",
     noResults: "No results found", noData: "No data",
     cheapest: "Cheap✓", cheapestLabel: "Cheapest",
@@ -1300,6 +1358,11 @@ function applyLang() {
     const k = el.dataset.t;
     if (typeof x[k] === "string") el.textContent = x[k];
   });
+  document.querySelectorAll("[data-tt]").forEach(el => {
+    const k = el.dataset.tt;
+    if (typeof x[k] === "string") el.title = x[k];
+  });
+  updateCatHints();
   document.querySelectorAll(".lang-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.lang === lang);
   });
@@ -1565,8 +1628,18 @@ function renderCompare(sl) {
   }).join("");
 }
 
+function updateCatHints() {
+  const el = document.getElementById("cat-hint");
+  if (!el) return;
+  const x = L();
+  const s = x["hintSort_" + catSrt] || "";
+  const v = x["hintView_" + catView] || "";
+  el.textContent = (s + " " + v).trim();
+}
+
 function renderCatalog() {
   const x = L();
+  updateCatHints();
   const s = catalogSorted(), total = s.length;
   const sl = s.slice((catPg-1)*PG, catPg*PG);
   document.getElementById("cnt").textContent = total.toLocaleString();
