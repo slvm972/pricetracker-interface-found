@@ -407,7 +407,6 @@ if(l!=="he")document.body.classList.add("ltr");})();
   </div>
 </div>
 
-<script src="data.js"></script>
 <script>
 const LS_LANG = "pt_lang";
 const LS_THEME = "pt_theme";
@@ -720,6 +719,36 @@ const LANG = {
   }
 };
 
+// Early paint: fill the header and static texts BEFORE data.js loads,
+// so the layout does not jump when applyLang() runs after data.js arrives.
+(function () {
+  try {
+    var code = document.documentElement.getAttribute("lang");
+    var x = LANG[code] || LANG.ru;
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      var k = el.dataset.t;
+      if (typeof x[k] === "string") el.textContent = x[k];
+    });
+    var btn = document.getElementById("theme-btn");
+    if (btn) {
+      var isLight = currentTheme() === "light";
+      var name = isLight ? x.themeDarkName : x.themeLightName;
+      btn.textContent = (isLight ? "\u263E" : "\u2600") + (name ? " " + name : "");
+    }
+    var upd = document.getElementById("upd-label");
+    if (upd) {
+      var pre = (x.dataUpdated || "").trim();
+      upd.textContent = pre ? pre + ": " : "";
+      var ph = document.createElement("span");
+      ph.style.visibility = "hidden";
+      ph.textContent = "00.00.0000 00:00";
+      upd.appendChild(ph);
+    }
+  } catch (e) {}
+})();
+</script>
+<script src="data.js"></script>
+<script>
 const CATEGORY_MAP = [
   { id: "dairy", nameRu: "Молочные продукты", nameHe: "מוצרי חלב", nameEn: "Dairy" },
   { id: "bakery", nameRu: "Хлеб и выпечка", nameHe: "לחם ומאפים", nameEn: "Bread & bakery" },
