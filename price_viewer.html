@@ -135,6 +135,13 @@ h2 small{font-weight:400;color:var(--dim);font-size:.78rem;margin-inline-start:6
 #q,#q-cat{width:100%;padding:9px 14px;background:var(--surf2);border:1px solid var(--brd);border-radius:8px;color:var(--txt);font-size:.95rem;font-family:inherit;outline:none;}
 #q:focus,#q-cat:focus{border-color:var(--acc);}
 #q::placeholder,#q-cat::placeholder{color:var(--dim);}
+.scan-btn{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:34px;height:30px;border:none;border-radius:6px;background:transparent;color:var(--dim);font-size:1.05rem;cursor:pointer;padding:0;line-height:1;}
+.scan-btn:hover{color:var(--acc);}
+.search-wrap.has-scan #q,.search-wrap.has-scan #q-cat{padding-inline-end:44px;}
+.scan-panel{background:var(--surf);border:1px solid var(--brd);border-radius:14px;max-width:520px;width:100%;padding:14px;box-shadow:0 12px 40px var(--shadow);text-align:center;}
+.scan-panel video{width:100%;max-height:60vh;border-radius:10px;background:#000;display:block;}
+.scan-msg{font-size:.85rem;color:var(--txt);margin:10px 0;min-height:1.3em;line-height:1.4;}
+.scan-close{display:block;width:100%;padding:9px;border:none;border-radius:8px;background:var(--acc);color:var(--on-acc);font-weight:700;cursor:pointer;font-family:inherit;font-size:.9rem;}
 
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;}
 .chip,.sb,.vb{padding:5px 12px;border-radius:14px;border:1px solid var(--chip-brd);background:var(--chip-bg);color:var(--chip-txt);font-size:12px;cursor:pointer;font-family:inherit;}
@@ -285,6 +292,7 @@ if(l!=="he")document.body.classList.add("ltr");})();
     <h2 data-t="catalogTitle">2. Каталог — сравнение товаров</h2>
     <div class="search-wrap">
       <input id="q-cat" type="text" placeholder="" autocomplete="off">
+      <button type="button" class="scan-btn hidden" data-for="q-cat">📷</button>
     </div>
     <div class="toolbar" id="cat-chips"></div>
     <div class="toolbar">
@@ -310,6 +318,7 @@ if(l!=="he")document.body.classList.add("ltr");})();
     <h2 data-t="basketTitle">2. Добавьте товары в корзину</h2>
     <div class="search-wrap">
       <input id="q" type="text" placeholder="" autocomplete="off">
+      <button type="button" class="scan-btn hidden" data-for="q">📷</button>
     </div>
     <div id="filter-container" style="margin:15px 0;display:flex;flex-direction:column;gap:10px;"></div>
     <div class="catalog-add-grid" id="basket-catalog-grid"></div>
@@ -422,6 +431,15 @@ if(l!=="he")document.body.classList.add("ltr");})();
   </div>
 </div>
 
+<div id="scan-overlay" class="help-overlay hidden" role="dialog" aria-modal="true">
+  <div class="scan-panel">
+    <video id="scan-video" playsinline muted></video>
+    <div class="scan-msg" data-t="scanHint">Наведите камеру на штрихкод товара</div>
+    <div class="scan-msg" id="scan-err"></div>
+    <button type="button" class="scan-close" id="scan-close" data-t="scanClose">Закрыть</button>
+  </div>
+</div>
+
 <script>
 const LS_LANG = "pt_lang";
 const LS_THEME = "pt_theme";
@@ -480,6 +498,11 @@ const LANG = {
     hintSort_desc: "מהמחיר הגבוה לנמוך. המחיר כפי שמופיע על המדף, בלי המרה לק״ג או לליטר.",
     hintView_grid: "כרטיסיות: מוצגים מחירים רק ברשתות שבהן המוצר קיים; ✓ מסמן את המחיר הנמוך ביותר.",
     hintView_compare: "השוואה: כל הרשתות שבחרתם בשורה אחת, כך רואים איפה המוצר חסר ובכמה הוא יקר יותר.",
+    // TODO: Hebrew scanner texts are a draft and need a native-speaker review
+    scanBtn: "סריקת ברקוד",
+    scanHint: "כוונו את המצלמה לברקוד של המוצר",
+    scanDenied: "אין גישה למצלמה. אפשרו גישה למצלמה בהגדרות הדפדפן.",
+    scanClose: "סגור",
     helpCatTitle: "קטלוג: מיון ותצוגה",
     helpCat1: "«מס׳ רשתות» (ברירת מחדל): קודם מוצרים שנמצאים במספר הגדול ביותר של הרשתות שבחרתם. אם הקלדתם מילה בחיפוש, קודם מוצרים שהמילה מופיעה בשמם קרוב יותר לתחילת השם.",
     helpCat2: "«חיסכון»: קודם מוצרים עם הפער הגדול ביותר בין הרשת היקרה ביותר לזולה ביותר מבין הרשתות שבחרתם (בשקלים). כאן הבחירה בחנות חוסכת הכי הרבה. מוצרים שקיימים ברשת אחת בלבד, או שמחירם זהה בכל הרשתות, מופיעים בסוף.",
@@ -588,6 +611,10 @@ const LANG = {
     hintSort_desc: "Цена по убыванию: сначала дорогие.",
     hintView_grid: "Карточки: цены только в тех сетях, где товар есть.",
     hintView_compare: "Сети рядом: все выбранные сети в одной строке, видно, где товара нет.",
+    scanBtn: "Сканировать штрихкод",
+    scanHint: "Наведите камеру на штрихкод товара",
+    scanDenied: "Нет доступа к камере. Разрешите доступ к камере в настройках браузера.",
+    scanClose: "Закрыть",
     helpCatTitle: "Каталог: сортировка и вид",
     helpCat1: "«В большем числе сетей» (так каталог открывается сразу): сверху товары, которые продаются в большем числе выбранных вами сетей. Если вы ввели слово в поиск, выше стоят товары, где это слово ближе к началу названия.",
     helpCat2: "«Большая разница в цене»: сверху товары, у которых цена в разных сетях отличается сильнее всего (в шекелях). Здесь выбор магазина экономит больше всего. Товары, которые есть только в одной сети или стоят везде одинаково, идут в конце.",
@@ -696,6 +723,10 @@ const LANG = {
     hintSort_desc: "Price high to low: priciest first.",
     hintView_grid: "Cards: prices only in chains that carry the product.",
     hintView_compare: "Side by side: all selected chains in one row, so you see where a product is missing.",
+    scanBtn: "Scan barcode",
+    scanHint: "Point the camera at the product barcode",
+    scanDenied: "No access to the camera. Allow camera access in the browser settings.",
+    scanClose: "Close",
     helpCatTitle: "Catalog: sorting and view",
     helpCat1: "“Most chains” (the default): products sold in more of your selected chains come first. If you typed a search word, products with that word closer to the start of the name come first.",
     helpCat2: "“Biggest price gap”: products whose price differs the most between your selected chains come first (in shekels). This is where choosing the right store saves the most. Products sold in only one chain, or at the same price everywhere, come last.",
@@ -2188,6 +2219,91 @@ applyLang();
 setMode("catalog", true);
 updateBasketBadge();
 warmClassifyCache();
+</script>
+<script>
+// Barcode scanner: uses the browser's built-in BarcodeDetector (Chrome on Android).
+// The camera button is shown only where it is supported. Nothing is downloaded and nothing is sent anywhere.
+(function () {
+  var overlay = document.getElementById("scan-overlay");
+  var video = document.getElementById("scan-video");
+  var err = document.getElementById("scan-err");
+  var btnClose = document.getElementById("scan-close");
+  if (!overlay || !video || !err || !btnClose) return;
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".scan-btn"));
+  var stream = null, timer = null, busy = false, detector = null, targetId = "q-cat";
+
+  function txt(key) {
+    try { return L()[key] || ""; } catch (e) { return ""; }
+  }
+  function updateTexts() {
+    var s = txt("scanBtn");
+    if (!s) return;
+    buttons.forEach(function (b) { b.title = s; b.setAttribute("aria-label", s); });
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (stream) { stream.getTracks().forEach(function (tr) { tr.stop(); }); stream = null; }
+    try { video.pause(); } catch (e) {}
+    video.srcObject = null;
+    overlay.classList.add("hidden");
+    busy = false;
+  }
+  function done(code) {
+    var clean = String(code || "").replace(/\D/g, "").replace(/^0+/, "");
+    stop();
+    if (!clean) return;
+    var inp = document.getElementById(targetId);
+    if (!inp) return;
+    inp.value = clean;
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  async function start(id) {
+    targetId = id;
+    err.textContent = "";
+    overlay.classList.remove("hidden");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      video.srcObject = stream;
+      await video.play();
+    } catch (e) {
+      err.textContent = txt("scanDenied");
+      return;
+    }
+    timer = setInterval(async function () {
+      if (busy || !detector) return;
+      busy = true;
+      try {
+        var codes = await detector.detect(video);
+        if (codes && codes.length) { done(codes[0].rawValue); return; }
+      } catch (e) {}
+      busy = false;
+    }, 250);
+  }
+  function init() {
+    if (!("BarcodeDetector" in window) || !window.isSecureContext) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    BarcodeDetector.getSupportedFormats().then(function (f) {
+      var want = ["ean_13", "ean_8", "upc_a", "upc_e"].filter(function (x) { return f && f.indexOf(x) !== -1; });
+      if (!want.length) return;
+      detector = new BarcodeDetector({ formats: want });
+      buttons.forEach(function (b) {
+        b.classList.remove("hidden");
+        if (b.parentNode) b.parentNode.classList.add("has-scan");
+        b.addEventListener("click", function () { start(b.getAttribute("data-for")); });
+      });
+      updateTexts();
+    }).catch(function () {});
+  }
+  btnClose.addEventListener("click", stop);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) stop(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !overlay.classList.contains("hidden")) stop();
+  });
+  document.querySelectorAll(".lang-btn").forEach(function (b) {
+    b.addEventListener("click", function () { setTimeout(updateTexts, 0); });
+  });
+  init();
+})();
 </script>
 </body>
 </html>
