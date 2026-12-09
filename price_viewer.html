@@ -34,6 +34,9 @@
 if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
 document.documentElement.setAttribute("data-theme",t);})();
 </script>
+<script>
+(function(){try{if("BarcodeDetector" in window&&window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){document.documentElement.classList.add("can-scan");}}catch(e){}})();
+</script>
 <style>
 :root{
   --bg:#0d1117;--surf:#161b22;--surf2:#21262d;--brd:#30363d;
@@ -142,6 +145,8 @@ h2 small{font-weight:400;color:var(--dim);font-size:.78rem;margin-inline-start:6
 .scan-panel video{width:100%;max-height:60vh;border-radius:10px;background:#000;display:block;}
 .scan-msg{font-size:.85rem;color:var(--txt);margin:10px 0;min-height:1.3em;line-height:1.4;}
 .scan-close{display:block;width:100%;padding:9px;border:none;border-radius:8px;background:var(--acc);color:var(--on-acc);font-weight:700;cursor:pointer;font-family:inherit;font-size:.9rem;}
+.scan-top{display:none;white-space:nowrap;}
+html.can-scan .scan-top{display:inline-block;}
 
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;}
 .chip,.sb,.vb{padding:5px 12px;border-radius:14px;border:1px solid var(--chip-brd);background:var(--chip-bg);color:var(--chip-txt);font-size:12px;cursor:pointer;font-family:inherit;}
@@ -261,6 +266,7 @@ if(l!=="he")document.body.classList.add("ltr");})();
   <nav class="nav-modes">
     <button type="button" class="nav-btn on" id="nav-catalog" data-t="navCatalog">Каталог</button>
     <button type="button" class="nav-btn" id="nav-basket" data-t="navBasket">Корзина<span class="basket-badge hidden" id="basket-badge">0</span></button>
+    <button type="button" class="nav-btn scan-top" id="nav-scan" data-t="navScan">📷 Сканер</button>
   </nav>
 </header>
 
@@ -390,6 +396,15 @@ if(l!=="he")document.body.classList.add("ltr");})();
       </ul>
     </div>
     <div class="help-sec">
+      <h4 data-t="helpScanTitle">Сканер штрихкода</h4>
+      <ul>
+        <li data-t="helpScan1"></li>
+        <li data-t="helpScan2"></li>
+        <li data-t="helpScan3"></li>
+        <li data-t="helpScan4"></li>
+      </ul>
+    </div>
+    <div class="help-sec">
       <h4 data-t="helpBestTitle">Когда сервис наиболее полезен</h4>
       <ul>
         <li data-t="helpBest1"></li>
@@ -503,6 +518,14 @@ const LANG = {
     scanHint: "כוונו את המצלמה לברקוד של המוצר",
     scanDenied: "אין גישה למצלמה. אפשרו גישה למצלמה בהגדרות הדפדפן.",
     scanClose: "סגור",
+    // TODO: Hebrew texts (top scan button and scanner help) are a draft and need a native-speaker review
+    navScan: "📷 סריקה",
+    scanUnsupported: "סריקת ברקוד אינה זמינה בדפדפן הזה. הקלידו את ספרות הברקוד בשורת החיפוש.",
+    helpScanTitle: "סורק ברקוד",
+    helpScan1: "הכפתור «📷 סריקה» בראש העמוד (והסמל 📷 בשורת החיפוש) מפעיל את מצלמת הטלפון. כוונו אותה לברקוד של המוצר: הספרות יוזנו בחיפוש ותראו את המחירים לפי רשתות.",
+    helpScan2: "הסורק עובד בדפדפן Chrome ובדפדפנים דומים בטלפונים עם אנדרואיד. אם אין כפתור, הדפדפן שלכם לא יודע לקרוא ברקודים (למשל באייפון). במקרה כזה הקלידו את ספרות הברקוד בשורת החיפוש.",
+    helpScan3: "המצלמה משמשת רק לזיהוי: התמונה לא נשמרת ולא נשלחת לשום מקום. הדפדפן מבקש הרשאה למצלמה.",
+    helpScan4: "אם הברקוד זוהה אך המוצר לא נמצא, הוא אינו בקטלוג שלנו (למשל הוא נמכר ברשת אחת בלבד או שירד מהמדפים).",
     helpCatTitle: "קטלוג: מיון ותצוגה",
     helpCat1: "«מס׳ רשתות» (ברירת מחדל): קודם מוצרים שנמצאים במספר הגדול ביותר של הרשתות שבחרתם. אם הקלדתם מילה בחיפוש, קודם מוצרים שהמילה מופיעה בשמם קרוב יותר לתחילת השם.",
     helpCat2: "«חיסכון»: קודם מוצרים עם הפער הגדול ביותר בין הרשת היקרה ביותר לזולה ביותר מבין הרשתות שבחרתם (בשקלים). כאן הבחירה בחנות חוסכת הכי הרבה. מוצרים שקיימים ברשת אחת בלבד, או שמחירם זהה בכל הרשתות, מופיעים בסוף.",
@@ -615,6 +638,13 @@ const LANG = {
     scanHint: "Наведите камеру на штрихкод товара",
     scanDenied: "Нет доступа к камере. Разрешите доступ к камере в настройках браузера.",
     scanClose: "Закрыть",
+    navScan: "📷 Сканер",
+    scanUnsupported: "Сканер штрихкодов недоступен в этом браузере. Введите цифры штрихкода в строку поиска.",
+    helpScanTitle: "Сканер штрихкода",
+    helpScan1: "Кнопка «📷 Сканер» вверху страницы (и значок 📷 в строке поиска) включает камеру телефона. Наведите её на штрихкод товара: цифры подставятся в поиск, и вы увидите цены по сетям.",
+    helpScan2: "Сканер работает в браузере Chrome и подобных на телефонах Android. Если кнопки нет, ваш браузер не умеет читать штрихкоды (например, на iPhone). Тогда просто введите цифры штрихкода в строку поиска.",
+    helpScan3: "Камера используется только для распознавания: изображение нигде не сохраняется и никуда не отправляется. Разрешение на камеру запрашивает браузер.",
+    helpScan4: "Если штрихкод распознан, а товар не нашёлся, значит его нет в нашем каталоге (например, он продаётся только в одной сети или снят с продажи).",
     helpCatTitle: "Каталог: сортировка и вид",
     helpCat1: "«В большем числе сетей» (так каталог открывается сразу): сверху товары, которые продаются в большем числе выбранных вами сетей. Если вы ввели слово в поиск, выше стоят товары, где это слово ближе к началу названия.",
     helpCat2: "«Большая разница в цене»: сверху товары, у которых цена в разных сетях отличается сильнее всего (в шекелях). Здесь выбор магазина экономит больше всего. Товары, которые есть только в одной сети или стоят везде одинаково, идут в конце.",
@@ -727,6 +757,13 @@ const LANG = {
     scanHint: "Point the camera at the product barcode",
     scanDenied: "No access to the camera. Allow camera access in the browser settings.",
     scanClose: "Close",
+    navScan: "📷 Scan",
+    scanUnsupported: "Barcode scanning is not available in this browser. Type the barcode digits into the search box.",
+    helpScanTitle: "Barcode scanner",
+    helpScan1: "The “📷 Scan” button at the top of the page (and the 📷 icon in the search box) turns on your phone camera. Point it at a product barcode: the digits are put into the search and you see the prices by chain.",
+    helpScan2: "The scanner works in Chrome and similar browsers on Android phones. If there is no button, your browser cannot read barcodes (for example on iPhone). Just type the barcode digits into the search box.",
+    helpScan3: "The camera is used only for recognition: the image is not saved or sent anywhere. The browser asks for camera permission.",
+    helpScan4: "If the barcode is recognised but the product is not found, it is not in our catalog (for example it is sold in only one chain or is no longer sold).",
     helpCatTitle: "Catalog: sorting and view",
     helpCat1: "“Most chains” (the default): products sold in more of your selected chains come first. If you typed a search word, products with that word closer to the start of the name come first.",
     helpCat2: "“Biggest price gap”: products whose price differs the most between your selected chains come first (in shekels). This is where choosing the right store saves the most. Products sold in only one chain, or at the same price everywhere, come last.",
@@ -1663,6 +1700,18 @@ function renderCompare(sl) {
   }).join("");
 }
 
+function resultsLabel(n) {
+  const x = L();
+  if (lang === "ru") {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return "результат";
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "результата";
+    return x.results;
+  }
+  if (lang === "en") return n === 1 ? "result" : x.results;
+  return x.results;
+}
+
 function updateCatHints() {
   const el = document.getElementById("cat-hint");
   if (!el) return;
@@ -1675,6 +1724,8 @@ function renderCatalog() {
   const s = catalogSorted(), total = s.length;
   const sl = s.slice((catPg-1)*PG, catPg*PG);
   document.getElementById("cnt").textContent = total.toLocaleString();
+  const resLbl = document.querySelector('[data-t="results"]');
+  if (resLbl) resLbl.textContent = resultsLabel(total);
   const res = document.getElementById("res");
   res.className = catView === "compare" ? "cv" : "gv";
   res.innerHTML = sl.length
@@ -2222,7 +2273,9 @@ warmClassifyCache();
 </script>
 <script>
 // Barcode scanner: uses the browser's built-in BarcodeDetector (Chrome on Android).
-// The camera button is shown only where it is supported. Nothing is downloaded and nothing is sent anywhere.
+// The top "Scan" button is visible from the first paint (html.can-scan is set in <head>),
+// the small camera icons in the search boxes appear when the detector is ready.
+// Nothing is downloaded and nothing is sent anywhere.
 (function () {
   var overlay = document.getElementById("scan-overlay");
   var video = document.getElementById("scan-video");
@@ -2230,6 +2283,7 @@ warmClassifyCache();
   var btnClose = document.getElementById("scan-close");
   if (!overlay || !video || !err || !btnClose) return;
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".scan-btn"));
+  var topBtn = document.getElementById("nav-scan");
   var stream = null, timer = null, busy = false, detector = null, targetId = "q-cat";
 
   function txt(key) {
@@ -2239,6 +2293,16 @@ warmClassifyCache();
     var s = txt("scanBtn");
     if (!s) return;
     buttons.forEach(function (b) { b.title = s; b.setAttribute("aria-label", s); });
+  }
+  function ensureDetector() {
+    if (detector) return true;
+    try { detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] }); return true; } catch (e) {}
+    try { detector = new BarcodeDetector(); return true; } catch (e) {}
+    return false;
+  }
+  function activeTarget() {
+    try { if (typeof appMode !== "undefined" && appMode === "basket") return "q"; } catch (e) {}
+    return "q-cat";
   }
   function stop() {
     if (timer) { clearInterval(timer); timer = null; }
@@ -2256,11 +2320,14 @@ warmClassifyCache();
     if (!inp) return;
     inp.value = clean;
     inp.dispatchEvent(new Event("input", { bubbles: true }));
+    try { inp.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
   }
   async function start(id) {
+    if (!overlay.classList.contains("hidden")) return;
     targetId = id;
     err.textContent = "";
     overlay.classList.remove("hidden");
+    if (!ensureDetector()) { err.textContent = txt("scanUnsupported"); return; }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
       video.srcObject = stream;
@@ -2270,11 +2337,14 @@ warmClassifyCache();
       return;
     }
     timer = setInterval(async function () {
-      if (busy || !detector) return;
+      if (busy) return;
       busy = true;
       try {
         var codes = await detector.detect(video);
-        if (codes && codes.length) { done(codes[0].rawValue); return; }
+        for (var i = 0; i < codes.length; i++) {
+          var v = String(codes[i].rawValue || "").trim();
+          if (/^\d{6,14}$/.test(v)) { done(v); return; }
+        }
       } catch (e) {}
       busy = false;
     }, 250);
@@ -2282,10 +2352,10 @@ warmClassifyCache();
   function init() {
     if (!("BarcodeDetector" in window) || !window.isSecureContext) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    if (topBtn) topBtn.addEventListener("click", function () { start(activeTarget()); });
     BarcodeDetector.getSupportedFormats().then(function (f) {
       var want = ["ean_13", "ean_8", "upc_a", "upc_e"].filter(function (x) { return f && f.indexOf(x) !== -1; });
-      if (!want.length) return;
-      detector = new BarcodeDetector({ formats: want });
+      if (!want.length) { document.documentElement.classList.remove("can-scan"); return; }
       buttons.forEach(function (b) {
         b.classList.remove("hidden");
         if (b.parentNode) b.parentNode.classList.add("has-scan");
