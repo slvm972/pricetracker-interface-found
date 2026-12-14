@@ -35,7 +35,7 @@ if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-co
 document.documentElement.setAttribute("data-theme",t);})();
 </script>
 <script>
-(function(){try{if("BarcodeDetector" in window&&window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){document.documentElement.classList.add("can-scan");}}catch(e){}})();
+(function(){try{if(("BarcodeDetector" in window||typeof WebAssembly==="object")&&window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){document.documentElement.classList.add("can-scan");}}catch(e){}})();
 </script>
 <style>
 :root{
@@ -521,6 +521,7 @@ const LANG = {
     scanClose: "סגור",
     // TODO: Hebrew texts (top scan button and scanner help) are a draft and need a native-speaker review
     navScan: "📷 סריקה",
+    scanLoading: "טוענים את הסורק (כמגה-בייט אחד בשימוש הראשון)…",
     scanUnsupported: "סריקת ברקוד אינה זמינה בדפדפן הזה. הקלידו את ספרות הברקוד בשורת החיפוש.",
     helpScanTitle: "סורק ברקוד (בטלפון אנדרואיד)",
     helpScan1: "הכפתור «📷 סריקה» (בראש העמוד והסמל 📷 בשורת החיפוש) קורא ברקוד של מוצר באמצעות מצלמת הטלפון. כוונו את המצלמה לברקוד: הספרות יוזנו בחיפוש ותראו את המחירים לפי רשתות.",
@@ -641,6 +642,7 @@ const LANG = {
     scanDenied: "Нет доступа к камере. Разрешите доступ к камере в настройках браузера.",
     scanClose: "Закрыть",
     navScan: "📷 Сканер",
+    scanLoading: "Загружаем сканер (около 1 МБ при первом запуске)…",
     scanUnsupported: "Сканер штрихкодов недоступен в этом браузере. Введите цифры штрихкода в строку поиска.",
     helpScanTitle: "Сканер штрихкода (на телефоне Android)",
     helpScan1: "Кнопка «📷 Сканер» (вверху страницы и значок 📷 в строке поиска) читает штрихкод товара камерой телефона. Наведите камеру на штрихкод: цифры подставятся в поиск, и вы увидите цены по сетям.",
@@ -761,6 +763,7 @@ const LANG = {
     scanDenied: "No access to the camera. Allow camera access in the browser settings.",
     scanClose: "Close",
     navScan: "📷 Scan",
+    scanLoading: "Loading the scanner (about 1 MB on first use)…",
     scanUnsupported: "Barcode scanning is not available in this browser. Type the barcode digits into the search box.",
     helpScanTitle: "Barcode scanner (on Android phones)",
     helpScan1: "The “📷 Scan” button (at the top of the page and the 📷 icon in the search box) reads a product barcode with your phone camera. Point the camera at the barcode: the digits are put into the search and you see the prices by chain.",
@@ -2276,10 +2279,11 @@ updateBasketBadge();
 warmClassifyCache();
 </script>
 <script>
-// Barcode scanner: uses the browser's built-in BarcodeDetector (Chrome on Android).
+// Barcode scanner: uses the built-in BarcodeDetector when the browser has one (Chrome on Android),
+// otherwise loads a small self-hosted ZXing WASM polyfill from /vendor/ after the Scan button is pressed.
 // The top "Scan" button is visible from the first paint (html.can-scan is set in <head>),
 // the small camera icons in the search boxes appear when the detector is ready.
-// Nothing is downloaded and nothing is sent anywhere.
+// The camera image is processed on the device and is never sent anywhere.
 (function () {
   var overlay = document.getElementById("scan-overlay");
   var video = document.getElementById("scan-video");
@@ -2289,6 +2293,35 @@ warmClassifyCache();
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".scan-btn"));
   var topBtn = document.getElementById("nav-scan");
   var stream = null, timer = null, busy = false, detector = null, targetId = "q-cat";
+  var NATIVE = ("BarcodeDetector" in window);
+  var fallbackPromise = null;
+  function loadFallback() {
+    if (fallbackPromise) return fallbackPromise;
+    fallbackPromise = new Promise(function (resolve) {
+      var s = document.createElement("script");
+      s.src = "/vendor/barcode-detector-3.2.6-polyfill.js";
+      s.onload = function () {
+        try {
+          window.BarcodeDetectionAPI.prepareZXingModule({ overrides: { locateFile: function (p, prefix) {
+            return /\.wasm$/.test(p) ? "/vendor/zxing_reader-3.1.9.wasm" : prefix + p;
+          } } });
+          resolve(true);
+        } catch (e) { resolve(false); }
+      };
+      s.onerror = function () { resolve(false); };
+      document.head.appendChild(s);
+    });
+    fallbackPromise.then(function (ok) { if (!ok) fallbackPromise = null; });
+    return fallbackPromise;
+  }
+  function showButtons() {
+    buttons.forEach(function (b) {
+      b.classList.remove("hidden");
+      if (b.parentNode) b.parentNode.classList.add("has-scan");
+      b.addEventListener("click", function () { start(b.getAttribute("data-for")); });
+    });
+    updateTexts();
+  }
 
   function txt(key) {
     try { return L()[key] || ""; } catch (e) { return ""; }
@@ -2331,6 +2364,13 @@ warmClassifyCache();
     targetId = id;
     err.textContent = "";
     overlay.classList.remove("hidden");
+    if (!NATIVE && !detector) {
+      err.textContent = txt("scanLoading");
+      var loaded = await loadFallback();
+      if (overlay.classList.contains("hidden")) return;
+      err.textContent = "";
+      if (!loaded) { err.textContent = txt("scanUnsupported"); return; }
+    }
     if (!ensureDetector()) { err.textContent = txt("scanUnsupported"); return; }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
@@ -2354,18 +2394,18 @@ warmClassifyCache();
     }, 250);
   }
   function init() {
-    if (!("BarcodeDetector" in window) || !window.isSecureContext) return;
+    if (!window.isSecureContext) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     if (topBtn) topBtn.addEventListener("click", function () { start(activeTarget()); });
+    if (!NATIVE) {
+      if (typeof WebAssembly !== "object") { document.documentElement.classList.remove("can-scan"); return; }
+      showButtons();
+      return;
+    }
     BarcodeDetector.getSupportedFormats().then(function (f) {
       var want = ["ean_13", "ean_8", "upc_a", "upc_e"].filter(function (x) { return f && f.indexOf(x) !== -1; });
       if (!want.length) { document.documentElement.classList.remove("can-scan"); return; }
-      buttons.forEach(function (b) {
-        b.classList.remove("hidden");
-        if (b.parentNode) b.parentNode.classList.add("has-scan");
-        b.addEventListener("click", function () { start(b.getAttribute("data-for")); });
-      });
-      updateTexts();
+      showButtons();
     }).catch(function () {});
   }
   btnClose.addEventListener("click", stop);
