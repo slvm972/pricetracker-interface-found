@@ -1653,6 +1653,31 @@ function catalogSorted() {
   return s;
 }
 
+function unitText(r, price) {
+  const s = r.s || "";
+  const m = s.match(/^(\d+(?:\.\d+)?)\s+(.*)$/);
+  if (!m) return s;
+  const u = m[2].replace(/[\s\u200e\u200f]/g, "").replace(/\u05f4/g, '"');
+  const w = "(\u05d2\u05e8\u05dd|\u05de\"\u05dc|\u05de\u05dc'|\u05de\u05d9\u05dc\u05d9\u05dc\u05d9\u05d8\u05e8)";
+  const um = u.match(new RegExp("^(?:100" + w + "|" + w + "100)$"));
+  const qty = Number(m[1]);
+  if (!um || qty < 5 || qty > 10000) return s;
+  const name = String(r.n || "");
+  if (/\d\s*[*xX\u00d7]\s*\d/.test(name)) return s;
+  const found = [...name.matchAll(/(\d+(?:\.\d+)?)\s*(?:\u05d2\u05e8\u05dd|\u05d2['\u05f3]|\u05de["\u05f4']?\u05dc|\u05de\u05d9\u05dc\u05d9\u05dc\u05d9\u05d8\u05e8)/g)].map(f => Number(f[1]));
+  if (found.length && !found.some(v => Math.abs(v - qty) <= qty * 0.02)) return s;
+  const gram = (um[1] || um[2]) === "\u05d2\u05e8\u05dd";
+  const cat = (CATEGORY_MAP.find(c => matchCategory(r, c.id)) || {}).id || "other";
+  const big = ["meat_fish", "produce", "household"].includes(cat) || (cat === "grocery" && qty >= 100) || (!gram && ["drinks", "dairy"].includes(cat));
+  const names = {
+    ru: ["\u0437\u0430 100 \u0433", "\u0437\u0430 100 \u043c\u043b", "\u0437\u0430 1 \u043a\u0433", "\u0437\u0430 1 \u043b"],
+    en: ["per 100 g", "per 100 ml", "per 1 kg", "per 1 l"],
+    he: ["\u05dc-100 \u05d2\u05e8\u05dd", "\u05dc-100 \u05de\"\u05dc", "\u05dc\u05e7\"\u05d2", "\u05dc\u05dc\u05d9\u05d8\u05e8"]
+  };
+  const i = (big ? 2 : 0) + (gram ? 0 : 1);
+  return "\u2248 " + (price / qty * (big ? 1000 : 100)).toFixed(2) + " \u20aa " + (names[lang] || names.en)[i];
+}
+
 function renderGrid(sl) {
   const x = L();
   return sl.map((r,i) => {
@@ -1666,7 +1691,7 @@ function renderGrid(sl) {
         <div class="pc-chain">${best?"✓ ":""}${escapeHtml(chainLabel(chain))}</div>
         <div class="pc-price">${price} <span style="font-size:.7rem;color:var(--dim)">₪</span></div>
         ${diffText?`<div class="pc-diff${diff>0?" up":" down"}">${diffText} ₪</div>`:""}
-        ${r.s?`<div class="pc-unit">${r.s}</div>`:""}
+        ${r.s?`<div class="pc-unit">${escapeHtml(unitText(r, price))}</div>`:""}
       </div>`;
     }).join("");
     return `<div class="card">
@@ -1689,7 +1714,7 @@ function renderCompare(sl) {
       return `<div class="cell${best?" best":""}">
         <div class="cch">${best?`<span style="background:var(--grn);color:var(--on-acc);padding:1px 6px;border-radius:8px;font-size:.62rem;">${x.cheapest}</span> `:""}${escapeHtml(chainLabel(chain))}</div>
         <div class="cpr">${price} ₪</div>
-        ${r.s?`<div style="font-size:.65rem;color:var(--dim)">${escapeHtml(r.s)}</div>`:""}
+        ${r.s?`<div style="font-size:.65rem;color:var(--dim)">${escapeHtml(unitText(r, price))}</div>`:""}
         ${diff>0?`<div class="cdiff ex">${x.moreExpensive(diff)}</div>`:`<div class="cdiff ch">${x.cheapestLabel}</div>`}
       </div>`;
     }).join("");
