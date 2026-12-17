@@ -102,6 +102,8 @@ header{background:var(--surf);border-bottom:1px solid var(--brd);padding:12px 20
 @media (max-width:700px),(max-height:520px){header{position:static;padding:10px 14px;gap:8px;}}
 .to-top{position:fixed;right:14px;bottom:18px;width:44px;height:44px;border-radius:50%;border:1px solid var(--acc);background:var(--surf);color:var(--acc);font-size:1.25rem;line-height:1;cursor:pointer;z-index:60;box-shadow:0 2px 8px var(--shadow);display:none;font-family:inherit;}
 .to-top.show{display:block;}
+.help-search{width:100%;box-sizing:border-box;margin-bottom:14px;padding:9px 12px;border-radius:8px;border:1px solid var(--brd);background:var(--surf2);color:var(--txt);font-family:inherit;font-size:16px;}
+.help-none{font-size:.85rem;color:var(--dim);margin-bottom:14px;}
 .help-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-bottom:16px;font-size:.8rem;color:var(--dim);}
 .help-flow span{background:var(--surf2);border:1px solid var(--brd);border-radius:8px;padding:4px 8px;color:var(--txt);}
 .help-sec{margin:0 0 14px 0;padding-bottom:12px;border-bottom:1px solid var(--brd);}
@@ -309,7 +311,7 @@ if(l!=="he")document.body.classList.add("ltr");})();
       <button type="button" class="sb" data-s="desc" data-t="sortDesc">Цена ↓</button>
       <span class="meta-line vsep" data-t="viewLabel">Вид:</span>
       <button type="button" class="vb on" id="bg" data-t="viewGrid">Карточки</button>
-      <button type="button" class="vb" id="bc" data-t="viewCompare">Сети рядом</button>
+      <button type="button" class="vb" id="bc" data-t="viewCompare">Все сети в строку</button>
     </div>
     <div class="cat-hint" id="cat-hint" aria-live="polite"></div>
     <div class="meta-line"><span id="cnt">0</span> <span data-t="results">результатов</span></div>
@@ -363,6 +365,8 @@ if(l!=="he")document.body.classList.add("ltr");})();
 <div id="help-overlay" class="help-overlay hidden" role="dialog" aria-modal="true">
   <div class="help-panel" id="help-panel">
     <h3 id="help-title" data-t="helpTitle">Как пользоваться сервисом</h3>
+    <input type="search" id="help-search" class="help-search" autocomplete="off">
+    <p id="help-none" class="help-none" data-t="helpNone" hidden></p>
     <div class="help-flow" id="help-flow">
       <span data-t="helpFlow1">① Каталог</span>
       <span data-t="helpFlow2">② Добавить</span>
@@ -393,6 +397,7 @@ if(l!=="he")document.body.classList.add("ltr");})();
         <li data-t="helpCat4"></li>
         <li data-t="helpCat5"></li>
         <li data-t="helpCat6"></li>
+        <li data-t="helpCat7"></li>
       </ul>
     </div>
     <div class="help-sec">
@@ -440,6 +445,17 @@ if(l!=="he")document.body.classList.add("ltr");})();
         <li data-t="helpLim1"></li>
         <li data-t="helpLim2"></li>
         <li data-t="helpLim3"></li>
+      </ul>
+    </div>
+    <div class="help-sec">
+      <h4 data-t="helpUiTitle"></h4>
+      <ul>
+        <li data-t="helpUi1"></li>
+        <li data-t="helpUi2"></li>
+        <li data-t="helpUi3"></li>
+        <li data-t="helpUi4"></li>
+        <li data-t="helpUi5"></li>
+        <li data-t="helpUi6"></li>
       </ul>
     </div>
     <div class="help-tip" id="help-tip" data-t="helpTip"></div>
@@ -536,6 +552,16 @@ const LANG = {
     helpCat4: "«כרטיסיות»: לכל מוצר מוצגים מחירים רק ברשתות שנבחרו ושבהן הוא קיים. ✓ מסמן את המחיר הנמוך ביותר, והחצים ⬆ ⬇ מראים איך המחיר השתנה לעומת הנתונים הקודמים.",
     helpCat5: "«השוואה»: שורה אחת לכל מוצר, ובה כל הרשתות שבחרתם. רואים איפה המוצר חסר, איפה הוא הכי זול ובכמה הוא יקר יותר במקומות אחרים.",
     helpCat6: "«💰 חיסכון עד N ₪» בכרטיס הוא הפער בין הרשת היקרה לזולה מבין הרשתות שנבחרו עבור אותו מוצר; מוצג כשהפער גדול מ־0.30 ₪. כל הסדרים והסכומים מחושבים רק לפי הרשתות שנבחרו בראש העמוד.",
+    helpSearch: "חיפוש בעזרה: שם של כפתור או מילה",
+    helpNone: "לא נמצא. נסו מילה אחרת.",
+    helpCat7: "מחיר ליחידה (≈) מופיע מתחת למחיר: ל-100 גרם, ל-100 מ״ל, לק״ג או לליטר, לפי סוג המוצר. הוא לא מוצג כשנתוני האריזה חסרים או לא ברורים. המיון לפי מחיר נעשה לפי מחיר המדף.",
+    helpUiTitle: "כפתורים",
+    helpUi1: "«קטלוג»: חיפוש והשוואת מוצרים. «סל»: המוצרים שבחרתם והסכום בכל רשת.",
+    helpUi2: "«📷 סריקה»: קורא ברקוד במצלמה. «לסל +»: מוסיף מוצר לסל.",
+    helpUi3: "«שמור רשתות»: זוכר את הרשתות שבחרתם בדפדפן זה. «איפוס»: מחזיר את בחירת הרשתות ההתחלתית.",
+    helpUi4: "«עב / RU / EN»: שפת האתר. כפתור ערכת הצבעים: בהירה או כהה.",
+    helpUi5: "«משוב»: כתובת לכתוב לנו.",
+    helpUi6: "«השוואה»: כל הרשתות שבחרתם בשורה אחת לכל מוצר. המיקום שלכם לא נמצא בשימוש.",
     results: "תוצאות",
     noResults: "לא נמצאו תוצאות", noData: "אין נתונים",
     cheapest: "זול✓", cheapestLabel: "הכי זול",
@@ -629,14 +655,14 @@ const LANG = {
     sortLabel: "Сортировка:",
     sortNetworks: "В большем числе сетей", sortSaving: "Большая разница в цене",
     sortAsc: "Цена ↑", sortDesc: "Цена ↓",
-    viewGrid: "📦 Карточки", viewCompare: "⚖️ Сети рядом",
+    viewGrid: "📦 Карточки", viewCompare: "⚖️ Все сети в строку",
     viewLabel: "Вид:",
     hintSort_multi: "Сначала товары, которые есть в большем числе выбранных сетей.",
     hintSort_save: "Сначала товары, у которых цены в выбранных сетях отличаются сильнее всего.",
     hintSort_asc: "Цена по возрастанию: сначала дешёвые.",
     hintSort_desc: "Цена по убыванию: сначала дорогие.",
     hintView_grid: "Карточки: цены только в тех сетях, где товар есть.",
-    hintView_compare: "Сети рядом: все выбранные сети в одной строке, видно, где товара нет.",
+    hintView_compare: "Все сети в строку: все выбранные сети в одной строке, видно, где товара нет.",
     scanBtn: "Сканировать штрихкод",
     scanHint: "Наведите камеру на штрихкод товара",
     scanDenied: "Нет доступа к камере. Разрешите доступ к камере в настройках браузера.",
@@ -655,8 +681,18 @@ const LANG = {
     helpCat2: "«Большая разница в цене»: сверху товары, у которых цена в разных сетях отличается сильнее всего (в шекелях). Здесь выбор магазина экономит больше всего. Товары, которые есть только в одной сети или стоят везде одинаково, идут в конце.",
     helpCat3: "«Цена ↑» и «Цена ↓»: цена по возрастанию (сначала дешёвые) или по убыванию (сначала дорогие). Для сравнения берётся самая низкая цена товара среди выбранных сетей. Цена как на ценнике, без пересчёта на килограмм или литр, поэтому товары в разной фасовке сравнивайте осторожно.",
     helpCat4: "«Карточки»: у каждого товара показаны цены только в тех выбранных сетях, где он есть. ✓ отмечена самая низкая цена, стрелки ⬆ ⬇ показывают, как цена изменилась по сравнению с предыдущими данными.",
-    helpCat5: "«Сети рядом»: каждый товар в одной строке, выбранные сети подряд. Сразу видно, где товара нет, где он дешевле всего и на сколько дороже в других сетях.",
+    helpCat5: "«Все сети в строку»: каждый товар в одной строке, выбранные сети подряд. Сразу видно, где товара нет, где он дешевле всего и на сколько дороже в других сетях.",
     helpCat6: "«💰 Экономия до N ₪» на карточке: разница между самой высокой и самой низкой ценой этого товара среди выбранных сетей. Показывается, если разница больше 0,30 ₪. Все сортировки и суммы считаются только по сетям, выбранным вверху страницы.",
+    helpSearch: "Поиск по справке: название кнопки или слово",
+    helpNone: "Ничего не найдено. Попробуйте другое слово.",
+    helpCat7: "Цена за единицу (≈) стоит под ценой: за 100 г, за 100 мл, за 1 кг или за 1 л, в зависимости от вида товара. Её нет, когда данные о фасовке пустые или сомнительные. Сортировка по цене идёт по цене на ценнике.",
+    helpUiTitle: "Кнопки",
+    helpUi1: "«Каталог»: поиск и сравнение товаров. «Корзина»: выбранные товары и сумма в каждой сети.",
+    helpUi2: "«📷 Сканер»: читает штрихкод камерой. «В корзину +»: добавляет товар в корзину.",
+    helpUi3: "«Сохранить сети»: запоминает выбранные сети в этом браузере. «Сбросить»: возвращает начальный выбор сетей.",
+    helpUi4: "«עב / RU / EN»: язык сайта. «Светлая тема» / «Тёмная тема»: меняет цвета экрана.",
+    helpUi5: "«Обратная связь»: адрес, по которому можно нам написать.",
+    helpUi6: "«Все сети в строку» (раньше «Сети рядом»): показывает выбранные сети в ряд у каждого товара. Ваше местоположение не используется.",
     results: "результатов",
     noResults: "Ничего не найдено", noData: "Нет данных",
     cheapest: "Дёшево✓", cheapestLabel: "Дешевле всех",
@@ -778,6 +814,16 @@ const LANG = {
     helpCat4: "“Cards”: for each product, prices are shown only in the selected chains that carry it. ✓ marks the lowest price; ⬆ ⬇ show how the price changed compared with the previous data.",
     helpCat5: "“Side by side”: one row per product with all your selected chains in a row. You see where the product is missing, where it is cheapest and how much more it costs elsewhere.",
     helpCat6: "“💰 Save up to N ₪” on a card is the difference between the most and least expensive of your selected chains for that product; it is shown when the difference is more than 0.30 ₪. All orders and amounts use only the chains selected at the top of the page.",
+    helpSearch: "Search help: a button name or a word",
+    helpNone: "Nothing found. Try another word.",
+    helpCat7: "The unit price (≈) is shown under the price: per 100 g, per 100 ml, per 1 kg or per 1 l, depending on the kind of product. It is hidden when the package data is missing or doubtful. Price sorting uses the shelf price.",
+    helpUiTitle: "Buttons",
+    helpUi1: "“Catalog”: find and compare products. “Basket”: your items and the total in each chain.",
+    helpUi2: "“📷 Scan”: reads a barcode with the camera. “Add to basket +”: puts a product in the basket.",
+    helpUi3: "“Save chains”: remembers your chains in this browser. “Reset”: restores the initial chain selection.",
+    helpUi4: "“עב / RU / EN”: site language. Theme button: light or dark colours.",
+    helpUi5: "“Feedback”: the address to write to us.",
+    helpUi6: "“Side by side”: one row per product with your chains in a line. Your location is not used.",
     results: "results",
     noResults: "No results found", noData: "No data",
     cheapest: "Cheap✓", cheapestLabel: "Cheapest",
@@ -2160,7 +2206,34 @@ document.querySelectorAll(".lang-btn").forEach(btn => {
   });
 });
 
+function helpNorm(t) {
+  return String(t).toLowerCase().replace(/\u0451/g, "\u0435").replace(/[\u00ab\u00bb\u201c\u201d"]/g, "").replace(/\s+/g, " ").trim();
+}
+function filterHelp() {
+  const words = helpNorm(document.getElementById("help-search").value).split(" ").filter(Boolean);
+  const hit = t => words.every(w => helpNorm(t).includes(w));
+  let shown = 0;
+  document.querySelectorAll("#help-panel .help-sec").forEach(sec => {
+    const whole = hit(sec.querySelector("h4").textContent);
+    let n = 0;
+    sec.querySelectorAll("li, p").forEach(el => {
+      const ok = whole || hit(el.textContent);
+      el.style.display = ok ? "" : "none";
+      if (ok) n++;
+    });
+    sec.style.display = n ? "" : "none";
+    shown += n;
+  });
+  document.getElementById("help-flow").style.display = words.length ? "none" : "";
+  document.getElementById("help-tip").style.display = words.length ? "none" : "";
+  document.getElementById("help-none").hidden = shown > 0;
+}
 function openHelp() {
+  const box = document.getElementById("help-search");
+  box.value = "";
+  box.placeholder = L().helpSearch || "";
+  box.setAttribute("aria-label", box.placeholder);
+  filterHelp();
   document.getElementById("help-overlay").classList.remove("hidden");
 }
 function closeHelp() {
@@ -2227,6 +2300,7 @@ document.addEventListener("keydown", e => {
 });
 
 document.getElementById("help-btn").onclick = openHelp;
+document.getElementById("help-search").addEventListener("input", filterHelp);
 document.getElementById("help-close").onclick = closeHelp;
 document.getElementById("help-overlay").addEventListener("click", e => {
   if (e.target.id === "help-overlay") closeHelp();
