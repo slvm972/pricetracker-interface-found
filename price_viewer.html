@@ -367,6 +367,7 @@ if(l!=="he")document.body.classList.add("ltr");})();
     <h3 id="help-title" data-t="helpTitle">Как пользоваться сервисом</h3>
     <input type="search" id="help-search" class="help-search" autocomplete="off">
     <p id="help-none" class="help-none" data-t="helpNone" hidden></p>
+    <div class="help-tip" id="help-news" data-t="helpNews"></div>
     <div class="help-flow" id="help-flow">
       <span data-t="helpFlow1">① Каталог</span>
       <span data-t="helpFlow2">② Добавить</span>
@@ -552,6 +553,7 @@ const LANG = {
     helpCat4: "«כרטיסיות»: לכל מוצר מוצגים מחירים רק ברשתות שנבחרו ושבהן הוא קיים. ✓ מסמן את המחיר הנמוך ביותר, והחצים ⬆ ⬇ מראים איך המחיר השתנה לעומת הנתונים הקודמים.",
     helpCat5: "«השוואה»: שורה אחת לכל מוצר, ובה כל הרשתות שבחרתם. רואים איפה המוצר חסר, איפה הוא הכי זול ובכמה הוא יקר יותר במקומות אחרים.",
     helpCat6: "«💰 חיסכון עד N ₪» בכרטיס הוא הפער בין הרשת היקרה לזולה מבין הרשתות שנבחרו עבור אותו מוצר; מוצג כשהפער גדול מ־0.30 ₪. כל הסדרים והסכומים מחושבים רק לפי הרשתות שנבחרו בראש העמוד.",
+    helpNews: "עדכונים אחרונים: מחיר ל-100 גרם, ל-100 מ״ל, לק״ג או לליטר; חיפוש בעזרה.",
     helpSearch: "חיפוש בעזרה: שם של כפתור או מילה",
     helpNone: "לא נמצא. נסו מילה אחרת.",
     helpCat7: "מחיר ליחידה (≈) מופיע מתחת למחיר: ל-100 גרם, ל-100 מ״ל, לק״ג או לליטר, לפי סוג המוצר. הוא לא מוצג כשנתוני האריזה חסרים או לא ברורים. המיון לפי מחיר נעשה לפי מחיר המדף.",
@@ -683,6 +685,7 @@ const LANG = {
     helpCat4: "«Карточки»: у каждого товара показаны цены только в тех выбранных сетях, где он есть. ✓ отмечена самая низкая цена, стрелки ⬆ ⬇ показывают, как цена изменилась по сравнению с предыдущими данными.",
     helpCat5: "«Все сети в строку»: каждый товар в одной строке, выбранные сети подряд. Сразу видно, где товара нет, где он дешевле всего и на сколько дороже в других сетях.",
     helpCat6: "«💰 Экономия до N ₪» на карточке: разница между самой высокой и самой низкой ценой этого товара среди выбранных сетей. Показывается, если разница больше 0,30 ₪. Все сортировки и суммы считаются только по сетям, выбранным вверху страницы.",
+    helpNews: "Последние обновления: цена за 100 г, 100 мл, кг или литр; поиск по справке; кнопка «Сети рядом» теперь называется «Все сети в строку».",
     helpSearch: "Поиск по справке: название кнопки или слово",
     helpNone: "Ничего не найдено. Попробуйте другое слово.",
     helpCat7: "Цена за единицу (≈) стоит под ценой: за 100 г, за 100 мл, за 1 кг или за 1 л, в зависимости от вида товара. Её нет, когда данные о фасовке пустые или сомнительные. Сортировка по цене идёт по цене на ценнике.",
@@ -814,6 +817,7 @@ const LANG = {
     helpCat4: "“Cards”: for each product, prices are shown only in the selected chains that carry it. ✓ marks the lowest price; ⬆ ⬇ show how the price changed compared with the previous data.",
     helpCat5: "“Side by side”: one row per product with all your selected chains in a row. You see where the product is missing, where it is cheapest and how much more it costs elsewhere.",
     helpCat6: "“💰 Save up to N ₪” on a card is the difference between the most and least expensive of your selected chains for that product; it is shown when the difference is more than 0.30 ₪. All orders and amounts use only the chains selected at the top of the page.",
+    helpNews: "Latest updates: price per 100 g, 100 ml, kg or litre; search in Help.",
     helpSearch: "Search help: a button name or a word",
     helpNone: "Nothing found. Try another word.",
     helpCat7: "The unit price (≈) is shown under the price: per 100 g, per 100 ml, per 1 kg or per 1 l, depending on the kind of product. It is hidden when the package data is missing or doubtful. Price sorting uses the shelf price.",
@@ -2226,6 +2230,7 @@ function filterHelp() {
   });
   document.getElementById("help-flow").style.display = words.length ? "none" : "";
   document.getElementById("help-tip").style.display = words.length ? "none" : "";
+  document.getElementById("help-news").style.display = words.length ? "none" : "";
   document.getElementById("help-none").hidden = shown > 0;
 }
 function openHelp() {
