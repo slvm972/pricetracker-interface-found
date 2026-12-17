@@ -1660,13 +1660,15 @@ function unitText(r, price) {
   const u = m[2].replace(/[\s\u200e\u200f]/g, "").replace(/\u05f4/g, '"');
   const w = "(\u05d2\u05e8\u05dd|\u05de\"\u05dc|\u05de\u05dc'|\u05de\u05d9\u05dc\u05d9\u05dc\u05d9\u05d8\u05e8)";
   const um = u.match(new RegExp("^(?:100" + w + "|" + w + "100)$"));
-  const qty = Number(m[1]);
-  if (!um || qty < 5 || qty > 10000) return s;
+  const lk = u.match(/^1?(\u05dc\u05d9\u05d8\u05e8|\u05e7"\u05d2|\u05e7\u05d9\u05dc\u05d5\u05d2\u05e8\u05dd)1?$/);
+  const raw = Number(m[1]);
+  if (lk ? (raw < 0.1 || raw > 10) : (!um || raw < 5 || raw > 10000)) return s;
+  const qty = lk ? raw * 1000 : raw;
   const name = String(r.n || "");
   if (/\d\s*[*xX\u00d7]\s*\d/.test(name)) return s;
-  const found = [...name.matchAll(/(\d+(?:\.\d+)?)\s*(?:\u05d2\u05e8\u05dd|\u05d2['\u05f3]|\u05de["\u05f4']?\u05dc|\u05de\u05d9\u05dc\u05d9\u05dc\u05d9\u05d8\u05e8)/g)].map(f => Number(f[1]));
+  const found = [...name.matchAll(/(\d+(?:\.\d+)?)\s*(?:(\u05e7["\u05f4']?\u05d2|\u05e7\u05d9\u05dc\u05d5|\u05dc\u05d9\u05d8\u05e8|\u05dc(?![\u05d0-\u05ea]))|(?:\u05de\u05d9\u05dc\u05d9\u05dc\u05d9\u05d8\u05e8|\u05de["\u05f4']?\u05dc|\u05d2\u05e8\u05dd|\u05d2\u05e8|\u05d2)(?![\u05d0-\u05ea]))/g)].map(f => Number(f[1]) * (f[2] ? 1000 : 1));
   if (found.length && !found.some(v => Math.abs(v - qty) <= qty * 0.02)) return s;
-  const gram = (um[1] || um[2]) === "\u05d2\u05e8\u05dd";
+  const gram = lk ? lk[1] !== "\u05dc\u05d9\u05d8\u05e8" : (um[1] || um[2]) === "\u05d2\u05e8\u05dd";
   const cat = (CATEGORY_MAP.find(c => matchCategory(r, c.id)) || {}).id || "other";
   const big = ["meat_fish", "produce", "household"].includes(cat) || (cat === "grocery" && qty >= 100) || (!gram && ["drinks", "dairy"].includes(cat));
   const names = {
