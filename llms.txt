@@ -1,0 +1,12 @@
+# Price Tracker
+
+> Сравнение цен на продукты в 31 сети магазинов Израиля: соберите корзину и узнайте, где её купить выгоднее. Поиск на русском, бесплатно, без регистрации. Compare supermarket prices in Israel by barcode.
+
+## Pages
+
+- [Price Tracker (русский)](https://pricetracker-1w8.pages.dev/ru)
+- [Price Tracker](https://pricetracker-1w8.pages.dev/)
+
+## Author
+
+- [Slava Mostovoy — Portfolio](https://slvm972.github.io/Portfolio/)
