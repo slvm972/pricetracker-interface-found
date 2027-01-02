@@ -427,12 +427,12 @@
             <div>
               <label class="search-label" for="demo-search">Search products</label>
               <div class="search-row">
-                <input class="search-input" id="demo-search" type="search" placeholder="Например: творог" autocomplete="off" />
+                <input class="search-input" id="demo-search" type="search" placeholder="For example: milk" autocomplete="off" />
               </div>
               <ul class="product-list" id="product-list"></ul>
               <p class="no-results" id="no-results">Not in this demo. The live Price Tracker catalog is much bigger.</p>
             </div>
-            <div class="basket" aria-label="Ваша демо-корзина">
+            <div class="basket" aria-label="Your demo basket">
               <h3 id="basket-title">YOUR BASKET</h3>
               <hr class="rule" />
               <ul class="basket-items" id="basket-items"></ul>
@@ -645,8 +645,8 @@
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "add-btn";
-            btn.textContent = "В корзину";
-            btn.setAttribute("aria-label", "Add в корзину: " + p.name);
+            btn.textContent = "Add to basket";
+            btn.setAttribute("aria-label", "Add to basket: " + p.name);
             btn.addEventListener("click", function () {
               basket[p.id] = (basket[p.id] || 0) + 1;
               renderBasket();
@@ -692,7 +692,7 @@
             var plus = document.createElement("button");
             plus.type = "button";
             plus.textContent = "+";
-            plus.setAttribute("aria-label", "Add ещё один: " + p.name);
+            plus.setAttribute("aria-label", "Add one more: " + p.name);
             plus.addEventListener("click", function () {
               basket[id] += 1;
               renderBasket();
