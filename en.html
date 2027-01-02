@@ -1,29 +1,752 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Price Tracker: prices in 31 Israeli store chains</title>
-<meta name="robots" content="noindex">
-<link rel="icon" href="favicon.ico?v=2" sizes="any">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<meta name="description" content="Build a basket and see which chain is cheapest. Free, no sign-up.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Price Tracker">
-<meta property="og:locale" content="en_US">
-<meta property="og:title" content="Price Tracker: prices in 31 Israeli store chains">
-<meta property="og:description" content="Build a basket and see which chain is cheapest. Free, no sign-up.">
-<meta property="og:url" content="https://pricetracker-1w8.pages.dev/en">
-<meta property="og:image" content="https://pricetracker-1w8.pages.dev/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Price Tracker: compare store prices in Israel">
-<meta name="twitter:card" content="summary_large_image">
-<noscript><meta http-equiv="refresh" content="0; url=price_viewer.html"></noscript>
-<script>try{localStorage.setItem("pt_lang","en");}catch(e){}
-location.replace("price_viewer.html" + location.search + location.hash);</script>
-</head>
-<body style="font-family:sans-serif;background:#0d1117;color:#e6edf3;padding:2rem;text-align:center;">
-  <p>Opening the site… <a href="price_viewer.html" style="color:#58a6ff;">Price Tracker</a></p>
-</body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="Price Tracker compares your grocery basket across 31 Israeli supermarket chains. Free, no registration." />
+    <link rel="icon" href="favicon.ico?v=2" sizes="any">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="canonical" href="https://pricetracker-1w8.pages.dev/en">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Price Tracker">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Price Tracker: grocery prices across 31 Israeli chains">
+    <meta property="og:description" content="Build your basket and see where it costs less. Free, no registration.">
+    <meta property="og:url" content="https://pricetracker-1w8.pages.dev/en">
+    <meta property="og:image" content="https://pricetracker-1w8.pages.dev/og-image.png">
+    <script>try{localStorage.setItem("pt_lang","en");}catch(e){}</script>
+    <title>Price Tracker: grocery prices across 31 Israeli chains</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Rubik:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ecfdf5;
+        --ink: #0f172a;
+        --muted: #475569;
+        --green: #059669;
+        --green-dark: #065f46;
+        --amber: #d97706;
+        --amber-dark: #92400e;
+        --line: #cbd5e1;
+        --paper: #ffffff;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding-left: clamp(1.25rem, 5vw, 3.5rem); padding-right: clamp(1.25rem, 5vw, 3.5rem); }
+      h1, h2, h3 { font-family: "Rubik", sans-serif; }
+      a { color: inherit; }
+      :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+
+      /* ---------- Header ---------- */
+      .site-header {
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(236, 253, 245, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 2px dashed rgba(5, 150, 105, 0.35);
+      }
+      .site-header .wrap {
+        display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+        padding-top: 0.8rem; padding-bottom: 0.8rem;
+      }
+      .logo {
+        font-family: "Rubik", sans-serif; font-weight: 800; font-size: 1.25rem;
+        text-decoration: none; letter-spacing: -0.01em; margin-right: auto;
+        display: inline-flex; align-items: baseline; gap: 0.45rem;
+      }
+      .logo .tag {
+        background: var(--amber); color: var(--ink);
+        font-size: 0.85rem; font-weight: 800;
+        padding: 0.12rem 0.45rem; border-radius: 3px 10px 10px 3px;
+        transform: rotate(-4deg); display: inline-block;
+      }
+      .main-nav { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+      .main-nav a {
+        text-decoration: none; font-weight: 700; color: #334155; font-size: 0.98rem;
+        padding: 0.35rem 0; border-bottom: 3px solid transparent;
+      }
+      .main-nav a:hover { color: var(--green-dark); border-bottom-color: var(--amber); }
+
+      .cta {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+        min-height: 3.4rem;
+        background: var(--amber); color: var(--ink);
+        font-family: "Rubik", sans-serif; font-weight: 700; font-size: 1.08rem;
+        text-decoration: none; padding: 0.9rem 1.7rem; border-radius: 10px;
+        box-shadow: 0 4px 0 var(--amber-dark);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .cta:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--amber-dark); }
+      .cta:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--amber-dark); }
+      .cta-small { min-height: 2.7rem; font-size: 0.98rem; padding: 0.55rem 1.15rem; border-radius: 8px; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        align-items: center;
+        gap: clamp(2rem, 6vw, 5rem);
+        padding-top: clamp(2.5rem, 7vh, 4.5rem);
+        padding-bottom: clamp(3rem, 8vh, 5rem);
+      }
+      .badge {
+        display: inline-block; background: var(--ink); color: #fff;
+        font-family: "Rubik", sans-serif; font-weight: 700; font-size: 0.72rem;
+        letter-spacing: 0.14em; padding: 0.55rem 0.9rem; border-radius: 4px;
+        margin: 0 0 1.6rem;
+      }
+      h1 {
+        font-weight: 800; font-size: clamp(2.4rem, 5.6vw, 4.1rem);
+        line-height: 1.08; letter-spacing: -0.01em; margin: 0 0 1.4rem;
+      }
+      h1 span { display: block; }
+      h1 .green { color: var(--green); }
+      .lead { font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.55; color: #334155; max-width: 32rem; margin: 0 0 2.1rem; }
+      .note { margin: 1.1rem 0 0; font-size: 0.92rem; font-weight: 700; color: var(--muted); }
+
+      .receipt-wrap { justify-self: center; width: min(100%, 360px); }
+      .receipt-shadow { filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.18)); transform: rotate(2.5deg); }
+      .receipt {
+        position: relative; background: var(--paper); padding: 2rem 1.8rem 2.6rem;
+        clip-path: polygon(
+          0 0, 100% 0, 100% calc(100% - 10px),
+          96% 100%, 92% calc(100% - 9px), 88% 100%, 84% calc(100% - 10px),
+          80% 100%, 76% calc(100% - 8px), 72% 100%, 68% calc(100% - 10px),
+          64% 100%, 60% calc(100% - 9px), 56% 100%, 52% calc(100% - 10px),
+          48% 100%, 44% calc(100% - 8px), 40% 100%, 36% calc(100% - 10px),
+          32% 100%, 28% calc(100% - 9px), 24% 100%, 20% calc(100% - 10px),
+          16% 100%, 12% calc(100% - 8px), 8% 100%, 4% calc(100% - 9px),
+          0 100%
+        );
+        font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+      }
+      .receipt h2 { font-family: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-align: center; margin: 0; }
+      .rule { border: none; border-top: 2px dashed var(--line); margin: 1.1rem 0; }
+      .rows { list-style: none; margin: 0; padding: 0; }
+      .rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 1.05rem; padding: 0.42rem 0; }
+      .rows .dots { flex: 1; border-bottom: 2px dotted var(--line); transform: translateY(-4px); }
+      .rows .best { color: var(--green); font-weight: 700; font-size: 1.14rem; }
+      .total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-weight: 700; font-size: 1.14rem; letter-spacing: 0.04em; margin: 0; }
+      .total .sum { color: var(--amber); }
+      .stamp {
+        position: absolute; right: 1.1rem; bottom: 3.3rem; transform: rotate(-11deg);
+        color: var(--green); border: 3px solid var(--green); border-radius: 6px;
+        padding: 0.28rem 0.65rem; font-family: "Rubik", sans-serif; font-weight: 800;
+        font-size: 0.92rem; letter-spacing: 0.1em;
+        background: rgba(236, 253, 245, 0.75);
+        box-shadow: inset 0 0 0 1.5px rgba(5, 150, 105, 0.45);
+        pointer-events: none;
+      }
+      .barcode { display: flex; align-items: stretch; justify-content: space-between; height: 46px; margin-top: 1.5rem; }
+      .barcode i { background: var(--ink); display: block; }
+      .barcode .g { background: transparent; }
+      .caption { text-align: center; margin: 1.4rem 0 0; font-size: 0.88rem; font-weight: 700; color: #64748b; }
+
+      /* ---------- Sections ---------- */
+      section.block { padding-top: clamp(3rem, 7vh, 4.5rem); padding-bottom: clamp(3rem, 7vh, 4.5rem); }
+      .section-title { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 800; line-height: 1.15; margin: 0 0 0.7rem; letter-spacing: -0.01em; }
+      .section-title .green { color: var(--green); }
+      .section-sub { font-size: 1.08rem; line-height: 1.55; color: #334155; max-width: 42rem; margin: 0 0 2.2rem; }
+
+      /* ---------- Demo ---------- */
+      .demo {
+        background: var(--paper); border-radius: 14px;
+        box-shadow: 0 18px 40px rgba(6, 95, 70, 0.13);
+        padding: clamp(1.4rem, 4vw, 2.4rem);
+      }
+      .demo-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(1.6rem, 4vw, 3rem); align-items: start; }
+      .search-label { display: block; font-family: "Rubik", sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.55rem; }
+      .search-row { display: flex; gap: 0.6rem; }
+      .search-input {
+        flex: 1; min-width: 0; font: inherit; font-size: 1.05rem;
+        padding: 0.8rem 1rem; border: 2px solid var(--line); border-radius: 10px;
+        background: #f8fafc; color: var(--ink);
+      }
+      .search-input::placeholder { color: #94a3b8; }
+      .search-input:focus { border-color: var(--green); outline: none; background: #fff; }
+      .product-list { list-style: none; margin: 1.2rem 0 0; padding: 0; }
+      .product {
+        display: flex; align-items: center; gap: 0.9rem;
+        padding: 0.75rem 0; border-bottom: 2px dotted var(--line);
+      }
+      .product:last-child { border-bottom: none; }
+      .product-name { font-weight: 800; font-size: 1.05rem; }
+      .product-unit { color: #64748b; font-weight: 600; font-size: 0.92rem; }
+      .product-from { margin-left: auto; text-align: right; white-space: nowrap; }
+      .product-from .from-label { display: block; font-size: 0.78rem; font-weight: 700; color: #64748b; }
+      .product-from .from-price { font-family: "Rubik", sans-serif; font-weight: 800; color: var(--green-dark); font-size: 1.08rem; }
+      .add-btn {
+        font-family: "Rubik", sans-serif; font-weight: 700; font-size: 0.95rem;
+        background: var(--green); color: #fff; border: none; cursor: pointer;
+        padding: 0.65rem 1rem; border-radius: 8px; white-space: nowrap;
+        box-shadow: 0 3px 0 var(--green-dark);
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
+      }
+      .add-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--green-dark); }
+      .add-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--green-dark); }
+      .no-results { display: none; margin: 1.2rem 0 0; color: var(--muted); font-weight: 700; }
+      .no-results.show { display: block; }
+
+      .basket {
+        background: #f0fdf4; border: 2px dashed rgba(5, 150, 105, 0.45);
+        border-radius: 12px; padding: 1.4rem 1.4rem 1.6rem;
+        font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+      }
+      .basket h3 { font-family: inherit; font-size: 0.98rem; letter-spacing: 0.08em; text-align: center; margin: 0; }
+      .basket-items { list-style: none; margin: 0; padding: 0; }
+      .basket-items li { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0; font-size: 1rem; }
+      .basket-items .dots { flex: 1; border-bottom: 2px dotted var(--line); transform: translateY(-3px); min-width: 1rem; }
+      .qty { display: inline-flex; align-items: center; gap: 0.35rem; }
+      .qty button {
+        width: 1.7rem; height: 1.7rem; border-radius: 50%; cursor: pointer;
+        border: 2px solid var(--green); background: #fff; color: var(--green-dark);
+        font-weight: 800; font-size: 1rem; line-height: 1; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .qty button:hover { background: var(--green); color: #fff; }
+      .basket-empty { text-align: center; color: var(--muted); font-family: "Nunito Sans", sans-serif; font-weight: 700; margin: 0.4rem 0; }
+      .totals { list-style: none; margin: 0; padding: 0; }
+      .totals li {
+        display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        padding: 0.55rem 0.7rem; border-radius: 8px; font-size: 1.05rem;
+      }
+      .totals .net-name { display: inline-flex; align-items: center; gap: 0.55rem; }
+      .totals .cheapest-tag {
+        display: none; font-family: "Rubik", sans-serif; font-size: 0.7rem; font-weight: 800;
+        letter-spacing: 0.08em; color: var(--green); border: 2px solid var(--green);
+        border-radius: 4px; padding: 0.1rem 0.4rem; transform: rotate(-4deg);
+        background: rgba(236, 253, 245, 0.8);
+      }
+      .totals li.cheapest { background: #fff; color: var(--green-dark); font-weight: 700; font-size: 1.16rem; box-shadow: 0 2px 10px rgba(6, 95, 70, 0.12); }
+      .totals li.cheapest .cheapest-tag { display: inline-block; }
+      .diff-line { display: flex; justify-content: space-between; gap: 1rem; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.03em; margin: 0; }
+      .diff-line .sum { color: var(--amber); }
+      .demo-foot {
+        margin-top: 2rem; padding-top: 1.6rem; border-top: 2px dashed var(--line);
+        display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
+      }
+      .demo-foot p { margin: 0; font-weight: 700; color: var(--muted); flex: 1; min-width: 14rem; }
+
+      /* ---------- Steps ---------- */
+      .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.4rem, 4vw, 3rem); }
+      .step { border-top: 3px solid var(--ink); padding-top: 1.2rem; }
+      .step .num {
+        font-family: "Rubik", sans-serif; font-weight: 800; font-size: 2.6rem; line-height: 1;
+        color: var(--amber); display: block; margin-bottom: 0.7rem;
+      }
+      .step h3 { font-size: 1.22rem; font-weight: 700; margin: 0 0 0.55rem; }
+      .step p { margin: 0; line-height: 1.55; color: #334155; font-size: 1.02rem; }
+
+      /* ---------- Networks ---------- */
+      .networks-band { background: var(--paper); border-top: 2px dashed rgba(5, 150, 105, 0.35); border-bottom: 2px dashed rgba(5, 150, 105, 0.35); }
+      .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+      .chips li {
+        font-family: "Rubik", sans-serif; font-weight: 700; font-size: 1.02rem;
+        background: var(--bg); border: 2px solid rgba(5, 150, 105, 0.4);
+        padding: 0.55rem 1.05rem 0.55rem 1.5rem; border-radius: 4px 999px 999px 4px;
+        position: relative;
+      }
+      .chips li::before {
+        content: ""; position: absolute; left: 0.55rem; top: 50%; transform: translateY(-50%);
+        width: 0.5rem; height: 0.5rem; border-radius: 50%;
+        background: var(--paper); border: 2px solid var(--amber);
+      }
+      .chips li.more { background: var(--ink); color: #fff; border-color: var(--ink); }
+      .chips li.more::before { background: var(--ink); }
+
+      /* ---------- Why ---------- */
+      .why {
+        background: var(--green-dark); color: #ecfdf5; border-radius: 14px;
+        padding: clamp(2rem, 5vw, 3.4rem);
+        display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: clamp(1.8rem, 5vw, 4rem); align-items: center;
+      }
+      .why h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 800; line-height: 1.15; margin: 0 0 1rem; }
+      .why p { margin: 0 0 1rem; line-height: 1.6; font-size: 1.08rem; color: #d1fae5; }
+      .why p:last-child { margin-bottom: 0; }
+      .why p strong { color: #fff; }
+      .why-figure { text-align: center; }
+      .why-figure .big {
+        font-family: "Rubik", sans-serif; font-weight: 800;
+        font-size: clamp(4.5rem, 10vw, 7rem); line-height: 1; color: #fbbf24; display: block;
+      }
+      .why-figure .big-label { font-family: "Rubik", sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.06em; }
+      .why-figure .barcode { max-width: 220px; margin: 1.4rem auto 0; height: 38px; }
+      .why-figure .barcode i { background: #ecfdf5; }
+      .why-figure .barcode .g { background: transparent; }
+      .why-figure .code-label { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; letter-spacing: 0.3em; margin-top: 0.5rem; color: #a7f3d0; }
+
+      /* ---------- FAQ ---------- */
+      .faq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 3rem; }
+      .faq details { border-top: 2px dashed rgba(5, 150, 105, 0.4); padding: 1.1rem 0 0.4rem; }
+      .faq summary {
+        font-family: "Rubik", sans-serif; font-weight: 700; font-size: 1.12rem;
+        cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
+      }
+      .faq summary::-webkit-details-marker { display: none; }
+      .faq summary::after { content: "+"; color: var(--amber); font-size: 1.5rem; font-weight: 800; line-height: 1; }
+      .faq details[open] summary::after { content: "−"; }
+      .faq details p { margin: 0.7rem 0 0.6rem; line-height: 1.6; color: #334155; font-size: 1.02rem; }
+
+      /* ---------- Author / final / footer ---------- */
+      .author {
+        display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap;
+        border-top: 3px solid var(--ink); padding-top: 2rem;
+      }
+      .author .monogram {
+        width: 4.6rem; height: 4.6rem; border-radius: 50%; flex: none;
+        background: var(--amber); color: var(--ink);
+        font-family: "Rubik", sans-serif; font-weight: 800; font-size: 1.5rem;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 4px 0 var(--amber-dark); transform: rotate(-4deg);
+      }
+      .author h2 { font-size: 1.4rem; font-weight: 800; margin: 0 0 0.3rem; }
+      .author p { margin: 0; color: #334155; line-height: 1.55; max-width: 36rem; }
+      .author .portfolio-link {
+        margin-left: auto; font-family: "Rubik", sans-serif; font-weight: 700;
+        color: var(--green-dark); text-decoration: none;
+        border-bottom: 3px solid var(--amber); padding-bottom: 0.15rem; white-space: nowrap;
+      }
+      .author .portfolio-link:hover { color: var(--green); }
+
+      .final {
+        text-align: center; background: var(--paper); border-radius: 14px;
+        box-shadow: 0 18px 40px rgba(6, 95, 70, 0.13);
+        padding: clamp(2.4rem, 6vw, 4rem) clamp(1.4rem, 5vw, 3rem);
+      }
+      .final h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.12; margin: 0 0 0.9rem; }
+      .final h2 .green { color: var(--green); }
+      .final p { margin: 0 auto 2rem; color: #334155; font-size: 1.1rem; line-height: 1.55; max-width: 34rem; }
+
+      footer {
+        background: var(--ink); color: #cbd5e1;
+        padding-top: 2.4rem;
+        padding-bottom: calc(2.4rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      footer .wrap { display: flex; gap: 1.2rem 3rem; flex-wrap: wrap; align-items: baseline; }
+      footer .logo { color: #fff; margin-right: 0; }
+      footer p { margin: 0; line-height: 1.6; font-size: 0.95rem; max-width: 38rem; }
+      footer a { color: #fbbf24; font-weight: 700; text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
+
+      @media (max-width: 880px) {
+        .demo-grid { grid-template-columns: minmax(0, 1fr); }
+        .why { grid-template-columns: minmax(0, 1fr); }
+        .faq-grid { grid-template-columns: minmax(0, 1fr); }
+      }
+      @media (max-width: 820px) {
+        .site-header { position: static; }
+        .hero { grid-template-columns: minmax(0, 1fr); gap: 2.8rem; padding-top: 2.4rem; }
+        .receipt-wrap { width: min(100%, 340px); }
+        .hero .cta, .final .cta { width: 100%; }
+        .steps { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
+        .main-nav { order: 3; width: 100%; gap: 1.1rem; }
+        .author .portfolio-link { margin-left: 0; }
+        .product { flex-wrap: wrap; }
+        .product-from { margin-left: 0; text-align: left; }
+        .add-btn { margin-left: auto; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .cta, .add-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="#top">Price Tracker <span class="tag">₪</span></a>
+        <nav class="main-nav" aria-label="Page sections">
+          <a href="#how">How it works</a>
+          <a href="#networks">Chains</a>
+          <a href="#faq">Questions</a>
+        </nav>
+        <a class="cta cta-small" href="price_viewer.html">Open Price Tracker</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <div class="wrap hero">
+        <section>
+          <p class="badge">ISRAELI SUPERMARKETS · FREE · NO REGISTRATION</p>
+          <h1>
+            <span>Same basket.</span>
+            <span>Different store.</span>
+            <span class="green">Minus 47&nbsp;₪.</span>
+          </h1>
+          <p class="lead">
+            Price Tracker compares your basket across 31 Israeli supermarket chains and shows where it costs less. No registration, no installation.
+          </p>
+          <a class="cta" href="price_viewer.html">Compare my basket&nbsp;→</a>
+          <p class="note">No registration · prices from the chains’ open files</p>
+        </section>
+
+        <section class="receipt-wrap" aria-label="Example basket comparison across chains">
+          <div class="receipt-shadow">
+            <div class="receipt">
+              <h2>BASKET · 12 ITEMS</h2>
+              <hr class="rule" />
+              <ul class="rows">
+                <li class="best"><span>Chain A —</span><span class="dots"></span><span>312&nbsp;₪</span></li>
+                <li><span>Chain B —</span><span class="dots"></span><span>338&nbsp;₪</span></li>
+                <li><span>Chain C —</span><span class="dots"></span><span>359&nbsp;₪</span></li>
+              </ul>
+              <hr class="rule" />
+              <p class="total"><span>DIFFERENCE —</span><span class="sum">47&nbsp;₪</span></p>
+              <div class="stamp">CHEAPER HERE</div>
+              <div class="barcode" aria-hidden="true">
+                <i style="width:3px"></i><i class="g" style="width:2px"></i><i style="width:1px"></i><i class="g" style="width:3px"></i><i style="width:5px"></i><i class="g" style="width:2px"></i><i style="width:2px"></i><i class="g" style="width:1px"></i><i style="width:4px"></i><i class="g" style="width:4px"></i><i style="width:1px"></i><i class="g" style="width:2px"></i><i style="width:6px"></i><i class="g" style="width:2px"></i><i style="width:2px"></i><i class="g" style="width:5px"></i><i style="width:3px"></i><i class="g" style="width:1px"></i><i style="width:1px"></i><i class="g" style="width:3px"></i><i style="width:4px"></i><i class="g" style="width:2px"></i><i style="width:2px"></i><i class="g" style="width:2px"></i><i style="width:5px"></i><i class="g" style="width:3px"></i><i style="width:1px"></i><i class="g" style="width:1px"></i><i style="width:3px"></i><i class="g" style="width:4px"></i><i style="width:6px"></i><i class="g" style="width:2px"></i><i style="width:1px"></i><i class="g" style="width:3px"></i><i style="width:2px"></i><i class="g" style="width:2px"></i><i style="width:4px"></i><i class="g" style="width:1px"></i><i style="width:5px"></i><i class="g" style="width:2px"></i><i style="width:2px"></i><i class="g" style="width:4px"></i><i style="width:3px"></i><i class="g" style="width:2px"></i><i style="width:1px"></i><i class="g" style="width:2px"></i><i style="width:4px"></i><i class="g" style="width:3px"></i><i style="width:2px"></i><i class="g" style="width:1px"></i><i style="width:5px"></i><i class="g" style="width:2px"></i><i style="width:3px"></i><i class="g" style="width:4px"></i><i style="width:1px"></i><i class="g" style="width:2px"></i><i style="width:4px"></i><i class="g" style="width:2px"></i><i style="width:2px"></i><i class="g" style="width:3px"></i><i style="width:6px"></i><i class="g" style="width:1px"></i><i style="width:2px"></i><i class="g" style="width:2px"></i><i style="width:3px"></i>
+              </div>
+            </div>
+          </div>
+          <p class="caption">Example: chains and prices are illustrative</p>
+        </section>
+      </div>
+
+      <!-- Demo -->
+      <section class="block wrap" id="demo" aria-labelledby="demo-title">
+        <h2 class="section-title" id="demo-title">Try it: build a basket <span class="green">right here</span></h2>
+        <p class="section-sub">
+          Find a product, добавьте его в корзину — и сразу видно,
+          в какой сети итог меньше и на сколько шекелей.
+        </p>
+        <div class="demo">
+          <div class="demo-grid">
+            <div>
+              <label class="search-label" for="demo-search">Search products</label>
+              <div class="search-row">
+                <input class="search-input" id="demo-search" type="search" placeholder="Например: творог" autocomplete="off" />
+              </div>
+              <ul class="product-list" id="product-list"></ul>
+              <p class="no-results" id="no-results">Not in this demo. The live Price Tracker catalog is much bigger.</p>
+            </div>
+            <div class="basket" aria-label="Ваша демо-корзина">
+              <h3 id="basket-title">YOUR BASKET</h3>
+              <hr class="rule" />
+              <ul class="basket-items" id="basket-items"></ul>
+              <p class="basket-empty" id="basket-empty">Empty for now — add a product on the left.</p>
+              <hr class="rule" />
+              <ul class="totals" id="totals" aria-live="polite"></ul>
+              <hr class="rule" />
+              <p class="diff-line"><span>DIFFERENCE —</span><span class="sum" id="diff">0 ₪</span></p>
+            </div>
+          </div>
+          <div class="demo-foot">
+            <p>Demo with illustrative prices. Real prices are behind the button below.</p>
+            <a class="cta" href="price_viewer.html">Compare real prices&nbsp;→</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="block wrap" id="how" aria-labelledby="how-title">
+        <h2 class="section-title" id="how-title">How it works</h2>
+        <p class="section-sub">No installation, no accounts: open the page, build a basket, see where to shop.</p>
+        <div class="steps">
+          <div class="step">
+            <span class="num">01</span>
+            <h3>Find a product</h3>
+            <p>Type “milk”, “rice” or “chicken” — search also works in Russian and Hebrew.</p>
+          </div>
+          <div class="step">
+            <span class="num">02</span>
+            <h3>Build your basket</h3>
+            <p>Add your usual weekly groceries. Comparison is by barcode, so every chain prices the exact same product.</p>
+          </div>
+          <div class="step">
+            <span class="num">03</span>
+            <h3>Compare totals across 31 chains</h3>
+            <p>Price Tracker shows the basket total in each chain. Then just shop where the same basket is cheaper.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Networks -->
+      <section class="networks-band" id="networks" aria-labelledby="networks-title">
+        <div class="block wrap">
+          <h2 class="section-title" id="networks-title">31 chains — <span class="green">in one comparison</span></h2>
+          <p class="section-sub">Large supermarkets and neighborhood stores: the same basket priced across all of them at once.</p>
+          <ul class="chips">
+            <li>Shufersal</li>
+            <li>Rami Levy</li>
+            <li>Victory</li>
+            <li>Osher Ad</li>
+            <li>Carrefour</li>
+            <li>Yellow</li>
+            <li>Super Yuda</li>
+            <li>Stop Market</li>
+            <li>Tiv Taam</li>
+            <li>Keshet</li>
+            <li>Hazi Hinam</li>
+            <li class="more">and 20 more chains — 31 in total</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Why -->
+      <section class="block wrap" aria-labelledby="why-title">
+        <div class="why">
+          <div>
+            <h2 id="why-title">Why the same basket costs differently</h2>
+            <p>
+              Chains set <strong>different prices for the same products</strong> —
+              с одинаковым штрих-кодом и одинаковой упаковкой. На одном продукте
+              разница — шекель-два, и её не замечаешь.
+            </p>
+            <p>
+              But across a weekly basket those shekels add up to
+              <strong>tens of shekels</strong>. Price Tracker считает итог целиком,
+              поэтому видно не скидку на один товар, а где дешевле вся покупка.
+            </p>
+          </div>
+          <div class="why-figure" aria-hidden="true">
+            <span class="big">31</span>
+            <span class="big-label">CHAINS COMPARED</span>
+            <div class="barcode">
+              <i style="width:4px"></i><i class="g" style="width:2px"></i><i style="width:1px"></i><i class="g" style="width:3px"></i><i style="width:6px"></i><i class="g" style="width:2px"></i><i style="width:2px"></i><i class="g" style="width:1px"></i><i style="width:5px"></i><i class="g" style="width:4px"></i><i style="width:1px"></i><i class="g" style="width:2px"></i><i style="width:3px"></i><i class="g" style="width:5px"></i><i style="width:2px"></i><i class="g" style="width:2px"></i><i style="width:6px"></i><i class="g" style="width:1px"></i><i style="width:3px"></i><i class="g" style="width:3px"></i><i style="width:1px"></i><i class="g" style="width:2px"></i><i style="width:4px"></i><i class="g" style="width:2px"></i><i style="width:2px"></i><i class="g" style="width:4px"></i><i style="width:5px"></i>
+            </div>
+            <div class="code-label">BARCODE COMPARISON</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="block wrap faq" id="faq" aria-labelledby="faq-title">
+        <h2 class="section-title" id="faq-title">Questions</h2>
+        <p class="section-sub">Short answers to what people ask before their first basket.</p>
+        <div class="faq-grid">
+          <details open>
+            <summary>Is it really free?</summary>
+            <p>Yes. Price Tracker is free: compare baskets as often as you like.</p>
+          </details>
+          <details>
+            <summary>Do I need to register?</summary>
+            <p>No. No registration and no app: open the page in your browser and build a basket.</p>
+          </details>
+          <details>
+            <summary>Where do prices come from?</summary>
+            <p>From the open price files the chains themselves publish. Products are matched by barcode, so the same product is compared across chains.</p>
+          </details>
+          <details>
+            <summary>Does search work in English?</summary>
+            <p>Yes, and in Russian and Hebrew too: “milk”, «молоко», חלב all find the same product.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- Author -->
+      <section class="block wrap" aria-labelledby="author-title">
+        <div class="author">
+          <div class="monogram" aria-hidden="true">SM</div>
+          <div>
+            <h2 id="author-title">Slava Mostovoy</h2>
+            <p>Independent developer from Petah Tikva. Built Price Tracker so you can see, before shopping, where the same basket costs less.</p>
+          </div>
+          <a class="portfolio-link" href="https://slvm972.github.io/Portfolio/">Author’s portfolio&nbsp;→</a>
+        </div>
+      </section>
+
+      <!-- Final CTA -->
+      <section class="block wrap" aria-labelledby="final-title">
+        <div class="final">
+          <h2 id="final-title">Check your basket <span class="green">before you shop</span></h2>
+          <p>Build your usual weekly list and see the total across 31 chains. Free, and it takes a couple of minutes.</p>
+          <a class="cta" href="price_viewer.html">Open Price Tracker&nbsp;→</a>
+          <p class="note">No registration · no installation · search in English, Russian and Hebrew</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span class="logo">Price Tracker <span class="tag">₪</span></span>
+        <p>
+          Это стартовая страница: цены в демо и на чеке условные.
+          Настоящее сравнение по 31 сети — на
+          <a href="price_viewer.html">Price Tracker app</a>.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var NETWORKS = ["Chain A", "Chain B", "Chain C"];
+        var PRODUCTS = [
+          { id: "milk",    name: "Milk",   unit: "1 L",    prices: [7.20, 6.90, 7.90] },
+          { id: "rice",    name: "Rice",      unit: "1 kg",   prices: [9.90, 11.50, 8.90] },
+          { id: "tvorog",  name: "Cottage cheese",   unit: "250 g",  prices: [12.90, 11.90, 13.50] },
+          { id: "chicken", name: "Chicken",   unit: "1 kg",   prices: [24.90, 27.90, 22.90] },
+          { id: "bread",   name: "Bread",     unit: "loaf", prices: [8.50, 7.90, 9.20] },
+          { id: "eggs",    name: "Eggs",     unit: "12 pcs",  prices: [16.90, 18.90, 15.90] },
+          { id: "cheese",  name: "Cheese",      unit: "200 g",  prices: [19.90, 17.90, 21.50] },
+          { id: "tomato",  name: "Tomatoes", unit: "1 kg",   prices: [9.90, 12.90, 8.90] }
+        ];
+        var basket = { milk: 1, bread: 1, eggs: 1 };
+
+        var searchInput = document.getElementById("demo-search");
+        var productList = document.getElementById("product-list");
+        var noResults = document.getElementById("no-results");
+        var basketItems = document.getElementById("basket-items");
+        var basketEmpty = document.getElementById("basket-empty");
+        var basketTitle = document.getElementById("basket-title");
+        var totalsEl = document.getElementById("totals");
+        var diffEl = document.getElementById("diff");
+
+        function fmt(n) {
+          return n.toFixed(2).replace(".", ",") + " ₪";
+        }
+        function byId(id) {
+          for (var i = 0; i < PRODUCTS.length; i++) {
+            if (PRODUCTS[i].id === id) return PRODUCTS[i];
+          }
+          return null;
+        }
+
+        function renderProducts() {
+          var q = searchInput.value.trim().toLowerCase();
+          productList.innerHTML = "";
+          var shown = 0;
+          PRODUCTS.forEach(function (p) {
+            if (q && p.name.toLowerCase().indexOf(q) === -1) return;
+            shown++;
+            var min = Math.min.apply(null, p.prices);
+            var li = document.createElement("li");
+            li.className = "product";
+
+            var info = document.createElement("div");
+            var name = document.createElement("span");
+            name.className = "product-name";
+            name.textContent = p.name;
+            var unit = document.createElement("span");
+            unit.className = "product-unit";
+            unit.textContent = " · " + p.unit;
+            info.appendChild(name);
+            info.appendChild(unit);
+
+            var from = document.createElement("div");
+            from.className = "product-from";
+            var fromLabel = document.createElement("span");
+            fromLabel.className = "from-label";
+            fromLabel.textContent = "от";
+            var fromPrice = document.createElement("span");
+            fromPrice.className = "from-price";
+            fromPrice.textContent = fmt(min);
+            from.appendChild(fromLabel);
+            from.appendChild(fromPrice);
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "add-btn";
+            btn.textContent = "В корзину";
+            btn.setAttribute("aria-label", "Add в корзину: " + p.name);
+            btn.addEventListener("click", function () {
+              basket[p.id] = (basket[p.id] || 0) + 1;
+              renderBasket();
+            });
+
+            li.appendChild(info);
+            li.appendChild(from);
+            li.appendChild(btn);
+            productList.appendChild(li);
+          });
+          noResults.className = shown === 0 ? "no-results show" : "no-results";
+        }
+
+        function renderBasket() {
+          var ids = Object.keys(basket).filter(function (id) { return basket[id] > 0; });
+          var count = ids.reduce(function (s, id) { return s + basket[id]; }, 0);
+          basketTitle.textContent = count > 0 ? "YOUR BASKET · " + count + " ITEMS" : "YOUR BASKET";
+          basketEmpty.style.display = ids.length === 0 ? "block" : "none";
+
+          basketItems.innerHTML = "";
+          ids.forEach(function (id) {
+            var p = byId(id);
+            var li = document.createElement("li");
+
+            var label = document.createElement("span");
+            label.textContent = p.name;
+            var dots = document.createElement("span");
+            dots.className = "dots";
+
+            var qty = document.createElement("span");
+            qty.className = "qty";
+            var minus = document.createElement("button");
+            minus.type = "button";
+            minus.textContent = "−";
+            minus.setAttribute("aria-label", "Remove one: " + p.name);
+            minus.addEventListener("click", function () {
+              basket[id] -= 1;
+              if (basket[id] <= 0) delete basket[id];
+              renderBasket();
+            });
+            var qtyNum = document.createElement("span");
+            qtyNum.textContent = "× " + basket[id];
+            var plus = document.createElement("button");
+            plus.type = "button";
+            plus.textContent = "+";
+            plus.setAttribute("aria-label", "Add ещё один: " + p.name);
+            plus.addEventListener("click", function () {
+              basket[id] += 1;
+              renderBasket();
+            });
+            qty.appendChild(minus);
+            qty.appendChild(qtyNum);
+            qty.appendChild(plus);
+
+            li.appendChild(label);
+            li.appendChild(dots);
+            li.appendChild(qty);
+            basketItems.appendChild(li);
+          });
+
+          var totals = NETWORKS.map(function (_, netIdx) {
+            return ids.reduce(function (sum, id) {
+              return sum + byId(id).prices[netIdx] * basket[id];
+            }, 0);
+          });
+          var minTotal = Math.min.apply(null, totals);
+          var maxTotal = Math.max.apply(null, totals);
+
+          totalsEl.innerHTML = "";
+          NETWORKS.forEach(function (net, i) {
+            var li = document.createElement("li");
+            if (ids.length > 0 && totals[i] === minTotal) li.className = "cheapest";
+            var nameWrap = document.createElement("span");
+            nameWrap.className = "net-name";
+            var name = document.createElement("span");
+            name.textContent = net + " —";
+            var tag = document.createElement("span");
+            tag.className = "cheapest-tag";
+            tag.textContent = "CHEAPER HERE";
+            nameWrap.appendChild(name);
+            nameWrap.appendChild(tag);
+            var sum = document.createElement("span");
+            sum.textContent = fmt(totals[i]);
+            li.appendChild(nameWrap);
+            li.appendChild(sum);
+            totalsEl.appendChild(li);
+          });
+
+          diffEl.textContent = fmt(ids.length > 0 ? maxTotal - minTotal : 0);
+        }
+
+        searchInput.addEventListener("input", renderProducts);
+        renderProducts();
+        renderBasket();
+      })();
+    </script>
+  </body>
 </html>
